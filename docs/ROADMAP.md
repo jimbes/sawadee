@@ -12,7 +12,7 @@
 - [x] Commandes clavier/souris et joystick tactile
 
 ## Phase 2 : être ensemble
-- [ ] Serveur Colyseus
+- [ ] Serveur Colyseus, conçu comme un « serveur de zone » installable par n'importe qui
 - [ ] Voir les autres joueurs bouger en temps réel (interpolation)
 - [ ] Pseudo et chat en bulles
 
@@ -25,6 +25,7 @@
 ## Phase 4 : avoir une identité
 - [ ] Personnalisation de l'avatar et du véhicule
 - [ ] Comptes et sauvegarde (PostgreSQL)
+- [ ] Jeton d'identité signé, vérifiable par n'importe quel serveur de zone
 
 ## Phase 5 : premier prototype de battle royale
 - [ ] Une île, du largage, une zone de vapeur qui se resserre
@@ -35,3 +36,11 @@
 - [ ] Mise en ligne publique
 - [ ] Premiers testeurs (communautés geek), retours, itération
 - [ ] Explorer la VR (WebXR)
+
+## Phase 7 : le monde fédéré
+- [ ] Zones décrites par des données (décor, portails, règles) chargées depuis leur serveur
+- [ ] Protocole client ↔ serveur de zone documenté et versionné
+- [ ] Image Docker et guide pour héberger sa propre zone
+- [ ] Annuaire des zones et portails vers les zones communautaires
+- [ ] Règles de modération et possibilité de couper un portail
+- [ ] Pair-à-pair : parties privées entre amis, chat vocal, partage des fichiers

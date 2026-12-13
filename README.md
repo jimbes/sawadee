@@ -15,6 +15,9 @@ le nôtre, fait de laiton, de dirigeables et d'hologrammes qui grésillent. On y
 des **courses de glisseurs à vapeur** et des **battle royale**, et on se retrouve sur la
 place d'accueil entre deux parties.
 
+À terme, Sawadee sera un **monde fédéré** : comme PeerTube, chacun pourra héberger sa
+propre zone et la relier au reste de l'univers par un portail.
+
 ## État du projet
 
 Phase 1 : la **Place des Engrenages**, place d'accueil en 3D où l'on se promène avec son

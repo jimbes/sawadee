@@ -59,3 +59,30 @@ Ce sont des jeux d'action rapides : le réseau devient le sujet technique princi
 
 Des jeux web de tir et de course existent déjà à cette échelle : le navigateur n'est pas un
 frein pour un style stylisé.
+
+## Préparer la fédération dès maintenant
+
+La fédération ne sera construite que plus tard (voir [ROADMAP.md](ROADMAP.md)), mais
+quelques règles de conception, suivies dès la phase 2, éviteront de tout réécrire :
+
+- **Un serveur de zone installable par n'importe qui** : une seule commande ou une image
+  Docker, une configuration simple, aucune dépendance à l'infrastructure officielle.
+- **Une zone est décrite par des données**, pas par du code propre au client : décor,
+  portails et règles sont chargés depuis le serveur de la zone. Le client sait afficher
+  n'importe quelle zone sans être mis à jour.
+- **Une identité portable** : le compte est géré par le noyau officiel, qui délivre un
+  jeton signé (par exemple un JWT). Un serveur communautaire vérifie la signature sans
+  jamais voir le mot de passe du joueur.
+- **Un protocole réseau documenté et versionné** entre le client et les serveurs de zone,
+  pour que des serveurs d'origines différentes restent compatibles.
+- **Le contenu des zones est non fiable par défaut** : un serveur communautaire ne peut ni
+  exécuter de code arbitraire dans le navigateur du joueur, ni toucher à son compte ou à
+  son classement.
+
+### Briques envisagées pour le pair-à-pair
+
+| Usage | Technologie |
+|---|---|
+| Connexion directe entre navigateurs | WebRTC (avec serveurs STUN/TURN pour traverser les box) |
+| Chat vocal | WebRTC audio |
+| Partage de fichiers entre joueurs | WebRTC data channels, à la manière de PeerTube |

@@ -80,8 +80,51 @@ Ces deux activités sont des jeux d'action en temps réel : elles imposent un se
 fait autorité (anti-triche) et une bonne gestion de la latence (voir
 [TECHNOLOGIE.md](TECHNOLOGIE.md)).
 
+## Un monde fédéré
+
+Sawadee n'appartient pas à un seul serveur. Comme PeerTube ou Mastodon, il est fait de
+**plusieurs serveurs indépendants, reliés entre eux**.
+
+- **Le noyau officiel** héberge la place d'accueil, les comptes et les modes classés
+  (courses et battle royale avec classement). C'est la partie qui doit rester neutre et
+  protégée contre la triche.
+- **Les zones communautaires** sont hébergées par qui le souhaite : un club, une
+  association, un passionné. Un circuit fait maison, un lieu de rencontre, un musée, un
+  bar… Chaque zone est reliée au reste du monde par un **portail**.
+- **Un seul avatar partout** : on garde son identité et son apparence en passant d'une zone
+  à l'autre.
+
+Pourquoi c'est important :
+
+- **L'esprit du projet** : un univers fait de mondes créés par d'autres, comme dans
+  *Ready Player One*, mais sans propriétaire unique.
+- **Pour les geeks**, héberger sa propre zone est un argument fort, comme héberger son
+  serveur de jeu ou son instance PeerTube.
+- **Le coût est partagé** : chaque communauté héberge son propre contenu.
+
+### Ce qui reste centralisé, et pourquoi
+
+Les modes **classés** tournent sur des serveurs de confiance : un serveur communautaire
+pourrait truquer les résultats. Les zones communautaires peuvent proposer leurs propres
+courses et parties, mais **hors classement officiel**.
+
+### Le pair-à-pair, en complément
+
+Le pair-à-pair (les joueurs connectés directement entre eux) n'est **pas** utilisé pour
+faire tourner les parties classées : un joueur pourrait tricher, et le départ de celui qui
+héberge ferait planter la partie. Il pourra servir là où ces risques ne comptent pas :
+
+- **parties privées entre amis**, hébergées par un joueur ;
+- **chat vocal** directement entre joueurs ;
+- **partage des fichiers** (cartes, textures, tenues) entre joueurs, à la manière de
+  PeerTube, quand le monde deviendra volumineux.
+
 ## Questions ouvertes
 
-- **Création par les joueurs ?** Peut-on construire ses propres lieux, et dès quand ?
-- **Modèle** : projet open source, projet personnel, future entreprise ?
+- **Création par les joueurs ?** Au-delà des zones communautaires hébergées, peut-on
+  construire dans le monde officiel, et dès quand ?
+- **Modération** : quelles règles pour qu'une zone communautaire soit reliée au noyau
+  officiel ? Qui peut couper un portail ?
+- **Modèle** : projet open source (cohérent avec la fédération : chacun doit pouvoir
+  installer un serveur), projet personnel, future entreprise ?
 - **Progression** : que garde-t-on d'une partie à l'autre (véhicules, tenues, réputation) ?
