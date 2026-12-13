@@ -128,10 +128,33 @@ au classement officiel.
 - **Le client** ne contient aucune zone en dur : il reçoit la description de la zone à son
   arrivée.
 
+## Le kit commun et les demandes de nouveaux éléments
+
+**Décision** : le style de Sawadee est tenu par un **kit commun** de pièces rétro-futuristes
+à vapeur. Ce kit n'est pas figé : **chacun peut demander l'ajout de nouveaux éléments**.
+
+- **Monde officiel** (ateliers, quartiers) : on construit uniquement avec les pièces du kit.
+- **Zones auto-hébergées** : le kit, plus d'éventuels imports locaux (niveau 3), qui restent
+  propres à la zone.
+
+### Faire entrer un élément dans le kit
+
+1. **Proposer** : depuis le site ou le jeu, une idée (description, croquis) ou une pièce
+   déjà modélisée.
+2. **Soutenir** : les joueurs votent pour les propositions, avec un poids lié à leur score
+   de confiance pour éviter les votes truqués.
+3. **Vérifier** : une équipe de curateurs contrôle le respect du style et les contraintes
+   techniques (taille, nombre de polygones, lisibilité), et peut demander des retouches.
+4. **Intégrer** : la pièce rejoint le kit pour tout le monde, **avec le nom de son
+   créateur**, qui reçoit une récompense de créateur (voir [ECONOMIE.md](ECONOMIE.md)).
+
+Des ajouts groupés par thème (« saison des docks », « saison des serres »…) peuvent
+rythmer la vie du monde.
+
 ## Questions ouvertes
 
-- **Liberté de style** : les zones communautaires doivent-elles respecter l'univers
-  rétro-futuriste à vapeur, ou chacune est-elle libre (comme dans *Ready Player One*) ?
+- **Curateurs** : qui valide les nouveaux éléments ? Une équipe officielle, des joueurs
+  élus, un mélange des deux ?
 - **Conditions du raccordement** : quelles règles une zone doit-elle respecter pour
   obtenir un portail depuis le monde officiel ?
 - **Partage des créations** : faut-il une bibliothèque commune de pièces et de paquets ?

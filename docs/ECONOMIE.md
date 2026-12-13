@@ -60,9 +60,40 @@ un autre chemin.
 | **Farmer 15 heures par jour** | **Rendements décroissants** : les premières heures de récolte de la journée rapportent bien, les suivantes de moins en moins. Et un **bonus de repos** s'accumule quand on ne joue pas : le joueur occasionnel rattrape une partie de l'écart. |
 | **Accumuler sans limite** | Les entrepôts ont une capacité limitée, et les grosses installations demandent de **l'entretien** (charbon, réparations). Garder beaucoup coûte. |
 | **Acheter sa progression auprès des autres** | Les pièces importantes sont **liées au compte** et ne s'échangent pas. Seuls les matériaux et les objets décoratifs s'échangent. |
-| **Faire flamber les prix** | Une **taxe sur les échanges** détruit une partie des ressources échangées, ce qui freine l'inflation. Aucune vente contre de l'argent réel. |
+| **Faire flamber les prix** | Le serveur principal **régule le marché** (voir ci-dessous) et une **taxe sur les ventes** détruit une partie des ressources. Aucune vente contre de l'argent réel. |
 | **Robots de récolte** | Détection côté serveur (rythmes trop réguliers, sessions sans fin) croisée avec le score de confiance (voir [VISION.md](VISION.md)). |
 | **Un serveur communautaire qui « imprime » des ressources** | Les ressources du monde officiel ne sont gérées que par les serveurs officiels. Une zone communautaire peut avoir sa **propre économie locale**, sans effet sur l'officielle. |
+
+## Le marché entre joueurs
+
+**Décision** : les joueurs peuvent **échanger et vendre librement** sur un marché ouvert
+(en plus des échanges en face à face). La spéculation est acceptée, mais le **serveur
+principal régule** les prix.
+
+### Comment le serveur régule
+
+Pour chaque objet **régulé** (matériaux et pièces courantes), le serveur suit le prix moyen
+et le compare à une **fourchette cible** :
+
+- **Prix trop haut** (pénurie, spéculation) : le serveur **met plus de cet objet en
+  circulation**. Il en vend depuis sa réserve et augmente les chances de le récolter. Les
+  stocks des spéculateurs perdent de la valeur : accaparer ne paie plus.
+- **Prix trop bas** (surabondance) : le serveur **rachète** une partie des stocks et réduit
+  les chances de récolte, pour que la récolte garde un intérêt.
+
+Le serveur joue ainsi le rôle d'une banque centrale, de façon transparente : l'historique
+des prix et des interventions est public.
+
+### Garde-fous du marché
+
+- **Limites d'achat** par joueur et par jour sur les objets régulés : impossible de vider
+  le marché d'un seul coup.
+- **Nombre d'annonces limité** par joueur.
+- **Taxe sur chaque vente**, détruite et non reversée : elle freine l'inflation et les
+  allers-retours spéculatifs.
+- **Les objets uniques** (souvenirs d'événements, récompenses de saison) ne sont **pas
+  régulés** : leur rareté fait partie de leur valeur. Ils s'échangent librement.
+- **Les pièces importantes restent liées au compte** et ne passent pas par le marché.
 
 ## Équité des modes classés
 
@@ -78,5 +109,4 @@ un autre chemin.
 - **Nom des ressources** et de l'éventuelle monnaie (des « rouages » ?).
 - **Taille des ateliers** et vitesse d'agrandissement.
 - **Délai d'inactivité** avant libération d'une parcelle.
-- **Échanges entre joueurs** : marché ouvert, échanges en face à face uniquement, ou les
-  deux ?
+- **Fourchettes de prix** : fixées à la main au début, puis ajustées automatiquement ?

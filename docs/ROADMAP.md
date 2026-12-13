@@ -43,12 +43,15 @@
 - [ ] Éditeur dans le jeu et kit de pièces (décor, circuit), construction à plusieurs
 - [ ] Ateliers : une parcelle personnelle par joueur dans la ville haute, mode libre
 - [ ] Mécanismes qui fonctionnent (chaudières, engrenages, portes, ascenseurs)
+- [ ] Demandes de nouveaux éléments pour le kit : proposition, vote, validation, crédit au créateur
 
 ## Phase 8 : récolter et fabriquer
 - [ ] Ressources, gisements personnels, fabrication de pièces rares
 - [ ] Garde-fous : rendements décroissants, bonus de repos, entrepôts limités, entretien
 - [ ] Récompenses par plusieurs chemins (courses, battle royale, création, événements)
-- [ ] Échanges entre joueurs avec taxe, pièces importantes liées au compte
+- [ ] Marché entre joueurs et échanges en face à face, avec taxe sur les ventes
+- [ ] Régulation par le serveur principal (réserve, fourchettes de prix, limites d'achat)
+- [ ] Pièces importantes liées au compte
 - [ ] Libération des parcelles inactives avec sauvegarde de la construction
 
 ## Phase 9 : le monde fédéré (voir [CREATION.md](CREATION.md))
