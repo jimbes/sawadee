@@ -5,21 +5,28 @@
 - [x] Choisir une technologie de départ
 - [x] Public (geeks d'abord), ambiance (rétro-futurisme à vapeur), activités (courses, battle royale)
 
-## Phase 1 : se promener seul *(en cours)*
+## Phase 1 : se promener seul ✅
 - [x] Projet TypeScript + Vite + Three.js
 - [x] Une place d'accueil en 3D dans l'ambiance rétro-futuriste
 - [x] Un avatar qui se déplace, caméra à la troisième personne
 - [x] Commandes clavier/souris et joystick tactile
 
-## Phase 2 : être ensemble
-- [ ] Serveur Colyseus, conçu comme un « serveur de zone » installable par n'importe qui
-- [ ] La zone est chargée depuis un `zone.json` (premier pas vers les paquets de zone)
-- [ ] Voir les autres joueurs bouger en temps réel (interpolation)
-- [ ] Pseudo et chat en bulles
+## Phase 2 : être ensemble *(en cours)*
+- [x] Serveur Colyseus, conçu comme un « serveur de zone » installable par n'importe qui
+- [x] La zone est chargée depuis un `zone.json` (premier pas vers les paquets de zone)
+- [x] Voir les autres joueurs bouger en temps réel (lissage des mouvements)
+- [x] Écran d'arrivée : pseudo et couleur du manteau
+- [x] Chat et bulles au-dessus des personnages
+- [x] Automates gérés par le serveur : ronde, salutations, répliques
+- [x] Mode solo automatique si le serveur est injoignable
+- [ ] Mise en ligne de test : client sur le mutualisé, serveur sur un VPS
+- [ ] Tableau d'affichage : laisser un message que les suivants liront
 
 ## Phase 3 : premier prototype de course
 - [ ] Un véhicule volant à vapeur, pilotable en solo (physique Rapier)
 - [ ] Un circuit simple avec points de passage et chronomètre
+- [ ] Contre-la-montre contre les fantômes des meilleurs temps
+- [ ] Pilotes automates pour compléter les courses
 - [ ] Course multijoueur : serveur qui fait autorité, prédiction côté client
 - [ ] Portail depuis la place d'accueil vers le circuit
 
@@ -31,11 +38,13 @@
 ## Phase 5 : premier prototype de battle royale
 - [ ] Une île, du largage, une zone de vapeur qui se resserre
 - [ ] Armes simples, dégâts validés par le serveur
-- [ ] Parties de 30 à 50 joueurs
+- [ ] Parties de 30 à 50 joueurs, complétées par des combattants automates
 
 ## Phase 6 : ouvrir les portes
 - [ ] Mise en ligne publique
-- [ ] Premiers testeurs (communautés geek), retours, itération
+- [ ] Premiers testeurs par vagues (communautés geek), retours, itération
+- [ ] Rendez-vous hebdomadaires (soirée course) annoncés par le crieur public
+- [ ] Journal de bord public du projet
 - [ ] Explorer la VR (WebXR)
 
 ## Phase 7 : construire (voir [ECONOMIE.md](ECONOMIE.md) et [CREATION.md](CREATION.md))

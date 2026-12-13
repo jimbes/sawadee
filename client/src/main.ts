@@ -2,9 +2,15 @@ import './style.css';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { FollowCamera } from './camera/followCamera';
-import { Avatar } from './player/avatar';
+import { Avatar, defaultLook } from './player/avatar';
 import { PlayerController } from './player/controller';
 import { Input } from './player/input';
+import type { ChatMessage, JoinOptions } from '@sawadee/shared';
+import { ZoneConnection } from './network/connection';
+import { RemoteEntity } from './network/remoteEntity';
+import { ChatUI } from './ui/chat';
+import { Nameplate } from './ui/sprites';
+import { showWelcome } from './ui/welcome';
 import { palette } from './world/materials';
 import { createPlaza, type Portal } from './world/plaza';
 import { Airship, createSky, createSkyline } from './world/sky';
@@ -56,19 +62,104 @@ const airships = [
 ];
 airships.forEach((ship) => scene.add(ship.object));
 
-// --- Joueur -----------------------------------------------------------------
+// --- Joueur local (créé à l'arrivée) ----------------------------------------
 const input = new Input(canvas);
-const player = new PlayerController(new THREE.Vector3(0, 0, 24), Math.PI);
-const avatar = new Avatar();
-scene.add(avatar.object);
 const followCamera = new FollowCamera(camera);
+
+interface LocalPlayer {
+  controller: PlayerController;
+  avatar: Avatar;
+  nameplate: Nameplate;
+}
+let local: LocalPlayer | null = null;
+
+// --- Réseau -----------------------------------------------------------------
+let connection: ZoneConnection | null = null;
+const remotes = new Map<string, RemoteEntity>();
+const presence = document.getElementById('presence')!;
+
+function updatePresence(): void {
+  if (!local) return;
+  if (!connection) {
+    presence.innerHTML = '<span class="solo">Mode solo : serveur injoignable</span>';
+    return;
+  }
+  let players = 1;
+  let automatons = 0;
+  remotes.forEach((r) => (r.automaton ? automatons++ : players++));
+  presence.textContent =
+    `${players} voyageur${players > 1 ? 's' : ''} · ${automatons} automate${automatons > 1 ? 's' : ''}`;
+}
+
+const chat = new ChatUI(
+  (text) => connection?.sendChat(text),
+  (typing) => {
+    if (typing) input.releaseAll();
+  },
+);
+
+function onChat(message: ChatMessage): void {
+  chat.push(message);
+  if (!message.from) return;
+  if (connection && message.from === connection.sessionId) local?.nameplate.say(message.text);
+  else remotes.get(message.from)?.nameplate.say(message.text);
+}
+
+async function enter(options: JoinOptions): Promise<void> {
+  // Les autres personnages arrivent avant la fin de join() : on les accepte directement.
+  const avatar = new Avatar({ ...defaultLook, coat: options.coat });
+  const controller = new PlayerController(new THREE.Vector3(0, 0, 24), Math.PI);
+  const nameplate = new Nameplate(options.name || 'Moi', false, 2.5, false);
+  avatar.object.add(nameplate.object);
+  scene.add(avatar.object);
+  local = { controller, avatar, nameplate };
+  followCamera.yaw = 0;
+
+  try {
+    connection = await ZoneConnection.join(options, {
+      onAvatarAdded: (key, state) => {
+        const entity = new RemoteEntity(state);
+        remotes.set(key, entity);
+        scene.add(entity.object);
+        updatePresence();
+      },
+      onAvatarChanged: (key, state) => remotes.get(key)?.sync(state),
+      onAvatarRemoved: (key) => {
+        const entity = remotes.get(key);
+        if (!entity) return;
+        scene.remove(entity.object);
+        entity.dispose();
+        remotes.delete(key);
+        updatePresence();
+      },
+      onChat,
+      onSpawn: (x, z) => controller.position.set(x, 0, z),
+      onDisconnected: () => {
+        connection = null;
+        remotes.forEach((r) => {
+          scene.remove(r.object);
+          r.dispose();
+        });
+        remotes.clear();
+        chat.push({ name: 'Sawadee', text: 'Connexion au serveur perdue. Recharge la page pour revenir.', kind: 'systeme' });
+        updatePresence();
+      },
+    });
+    chat.enable();
+  } catch (error) {
+    console.warn('[sawadee] serveur injoignable, passage en mode solo', error);
+    connection = null;
+    chat.push({ name: 'Sawadee', text: 'Serveur injoignable : tu explores la place en solo.', kind: 'systeme' });
+  }
+  updatePresence();
+}
 
 // --- Interface --------------------------------------------------------------
 const toast = document.getElementById('toast')!;
 let nearbyPortal: Portal | null = null;
 
-function updatePortalHint(): void {
-  const near = plaza.portals.find((p) => p.position.distanceTo(player.position) < 7.5) ?? null;
+function updatePortalHint(position: THREE.Vector3): void {
+  const near = plaza.portals.find((p) => p.position.distanceTo(position) < 7.5) ?? null;
   if (near === nearbyPortal) return;
   nearbyPortal = near;
   if (near) {
@@ -94,19 +185,39 @@ renderer.setAnimationLoop((timestamp) => {
   const dt = Math.min(timer.getDelta(), 0.05); // évite les grands sauts en cas de ralentissement
   const time = timer.getElapsed();
 
-  player.update(dt, input, followCamera.yaw, plaza.colliders, plaza.radius);
-  avatar.object.position.copy(player.position);
-  avatar.object.rotation.y = player.heading;
-  avatar.update(dt, player.horizontalSpeed, !player.grounded);
+  if (local) {
+    const { controller, avatar, nameplate } = local;
+    controller.update(dt, input, followCamera.yaw, plaza.colliders, plaza.radius);
+    avatar.object.position.copy(controller.position);
+    avatar.object.rotation.y = controller.heading;
+    avatar.update(dt, controller.horizontalSpeed, !controller.grounded);
+    nameplate.update(dt, 0);
+    followCamera.update(dt, controller.position, input.consumeLook(), input.consumeZoom());
+    updatePortalHint(controller.position);
+    connection?.sendMove(
+      {
+        x: controller.position.x,
+        y: controller.position.y,
+        z: controller.position.z,
+        heading: controller.heading,
+        speed: controller.horizontalSpeed,
+      },
+      timestamp,
+    );
+  } else {
+    // Avant l'arrivée : lent survol de la place derrière l'écran d'accueil
+    const angle = time * 0.06;
+    camera.position.set(Math.sin(angle) * 42, 16, Math.cos(angle) * 42);
+    camera.lookAt(0, 6, 0);
+  }
 
-  followCamera.update(dt, player.position, input.consumeLook(), input.consumeZoom());
+  remotes.forEach((entity) => entity.update(dt, camera));
   sky.position.copy(camera.position);
-
   plaza.update(time, dt);
   airships.forEach((ship) => ship.update(dt));
-  updatePortalHint();
 
   renderer.render(scene, camera);
 });
 
 document.getElementById('loading')!.classList.add('hidden');
+showWelcome(enter);

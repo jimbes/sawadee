@@ -18,6 +18,27 @@
       <span><kbd>Maj</kbd> : courir</span>
       <span><kbd>Espace</kbd> : sauter</span>
       <span>Clic-glisser : caméra · Molette : zoom</span>
+      <span><kbd>Entrée</kbd> : discuter</span>
+    </div>
+
+    <div id="presence"></div>
+
+    <div id="chat-log" aria-live="polite"></div>
+    <form id="chat-form" autocomplete="off">
+      <input id="chat-input" type="text" placeholder="Dire quelque chose…" />
+    </form>
+    <button id="chat-button" type="button" aria-label="Discuter">💬</button>
+
+    <div id="welcome">
+      <form id="welcome-form" autocomplete="off">
+        <h1>SAWADEE</h1>
+        <p class="tagline">Un monde qui n'a pas évolué comme le nôtre.</p>
+        <label for="welcome-name">Ton nom de voyageur</label>
+        <input id="welcome-name" type="text" placeholder="Voyageur anonyme" />
+        <label>Ton manteau</label>
+        <div id="welcome-coats"></div>
+        <button type="submit">Entrer dans Sawadee</button>
+      </form>
     </div>
 
     <div id="toast" aria-live="polite"></div>

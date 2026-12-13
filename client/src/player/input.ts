@@ -22,6 +22,7 @@ export class Input {
 
   constructor(private readonly surface: HTMLElement) {
     window.addEventListener('keydown', (e) => {
+      if (e.target instanceof HTMLInputElement) return; // on est en train d'écrire
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
       if (e.code === 'Space' && !e.repeat) this.jumpRequested = true;
       this.keys.add(e.code);
@@ -38,6 +39,11 @@ export class Input {
       this.zoom += e.deltaY;
     }, { passive: false });
     surface.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  /** Relâche toutes les touches (par exemple à l'ouverture du chat). */
+  releaseAll(): void {
+    this.keys.clear();
   }
 
   /** x : droite (+) / gauche (-), y : avant (+) / arrière (-). Longueur ≤ 1. */

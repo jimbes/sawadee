@@ -9,6 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@colyseus/sdk": "^0.18.10",
+    "@sawadee/shared": "*",
     "three": "^0.187.0"
   },
   "devDependencies": {

@@ -20,10 +20,11 @@ propre zone et la relier au reste de l'univers par un portail.
 
 ## État du projet
 
-Phase 1 : la **Place des Engrenages**, place d'accueil en 3D où l'on se promène avec son
-avatar. Pas encore de multijoueur.
+Phase 2 : la **Place des Engrenages** est partagée. On s'y retrouve à plusieurs, on se
+voit bouger, on discute, et des **automates** (guide, mécanicienne, crieur, balayeur)
+animent la place même quand on est seul.
 
-## Lancer Sawadee
+## Lancer Sawadee en local
 
 Prérequis : [Node.js](https://nodejs.org) 20 ou plus récent.
 
@@ -32,8 +33,11 @@ npm install
 npm run dev
 ```
 
-Puis ouvrir l'adresse affichée (par défaut http://localhost:5173). Vite affiche aussi une
-adresse réseau pour tester depuis un téléphone sur le même Wi-Fi.
+Cela démarre le **serveur de zone** (port 2567) et le **client** (http://localhost:5173).
+Ouvrir le client dans deux onglets pour se voir à deux. Vite affiche aussi une adresse
+réseau pour tester depuis un téléphone sur le même Wi-Fi.
+
+Sans serveur, le client passe automatiquement en mode solo.
 
 | Action | Clavier / souris | Tactile |
 |---|---|---|
@@ -42,20 +46,39 @@ adresse réseau pour tester depuis un téléphone sur le même Wi-Fi.
 | Sauter | Espace | — |
 | Tourner la caméra | Clic-glisser | Glisser sur la moitié droite |
 | Zoom | Molette | — |
+| Discuter | Entrée (Entrée pour envoyer, Échap pour fermer) | Bouton 💬 |
+
+## Mettre en ligne
+
+| Élément | Où | Comment |
+|---|---|---|
+| Client (fichiers statiques) | N'importe quel hébergement web, mutualisé compris | `VITE_SERVER_URL=wss://jeu.mon-domaine.fr npm run build`, puis envoyer `client/dist/` |
+| Serveur de zone | Un VPS (processus permanent + WebSocket) | `npm install` puis `npm run start:server`, derrière un proxy HTTPS (Caddy, Nginx) |
+
+Variables du serveur : `PORT` (2567 par défaut) et `ZONE` (dossier contenant
+`zone.json`, par défaut `zones/place-des-engrenages`).
 
 ## Organisation du code
 
 ```
 client/                 Le jeu dans le navigateur (TypeScript + Three.js + Vite)
-  src/main.ts           Rendu, lumières, boucle de jeu
+  src/main.ts           Rendu, lumières, boucle de jeu, arrivée du joueur
   src/world/            Décor : place, tour de l'horloge, portails, ciel, ville, dirigeables
-  src/player/           Avatar, commandes, déplacement et collisions
+  src/player/           Avatar, automates, commandes, déplacement et collisions
   src/camera/           Caméra à la troisième personne
+  src/network/          Connexion au serveur, personnages distants
+  src/ui/               Écran d'arrivée, chat, étiquettes et bulles
+server/                 Serveur de zone (Node.js + Colyseus)
+  src/ZoneRoom.ts       La zone : joueurs, validation des déplacements, chat
+  src/automaton.ts      Le comportement des automates
+shared/                 Code commun au client et au serveur (état synchronisé, messages)
+zones/                  Les zones, décrites par un zone.json (automates, point d'arrivée…)
 docs/                   Vision, choix techniques, feuille de route
 ```
 
 Tout le décor est généré par le code (aucun fichier 3D externe) : on peut tout modifier
-sans logiciel de modélisation.
+sans logiciel de modélisation. Pour changer les automates (noms, rondes, répliques), il
+suffit d'éditer `zones/place-des-engrenages/zone.json`.
 
 ## Documents
 

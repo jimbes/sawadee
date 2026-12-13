@@ -84,6 +84,57 @@ Ces deux activités sont des jeux d'action en temps réel : elles imposent un se
 fait autorité (anti-triche) et une bonne gestion de la latence (voir
 [TECHNOLOGIE.md](TECHNOLOGIE.md)).
 
+## Un monde vivant dès le premier joueur
+
+Au lancement, il y aura peu de monde. Un monde virtuel vide donne envie de partir : il
+faut que le premier joueur se sente accueilli, et qu'il ait une raison de revenir.
+
+### Des habitants qui ne sont pas des joueurs : les automates
+
+Sawadee est peuplé d'**automates**, des personnages mécaniques gérés par le serveur :
+guide d'accueil, mécanicienne, crieur public, balayeur… Ils font leur ronde, saluent les
+arrivants par leur nom, racontent le monde et annoncent les nouveautés. Ils servent aussi
+de tutoriel vivant.
+
+**Règle d'honnêteté** : un automate se reconnaît toujours au premier coup d'œil
+(silhouette sur roue, œil lumineux, symbole ⚙ devant son nom). On ne fait **jamais**
+passer un automate pour un joueur : la confiance est un pilier du projet. Et cela tombe
+bien : dans un monde à vapeur, les automates font partie du décor.
+
+### Des activités qui ont du sens seul
+
+- **Contre-la-montre avec fantômes** : on court contre l'enregistrement des meilleurs temps
+  des autres joueurs. On affronte de vraies personnes, même si elles ne sont pas connectées.
+- **Pilotes et combattants automates** pour compléter les courses et les parties de battle
+  royale, remplacés par des joueurs au fur et à mesure qu'ils arrivent (et toujours
+  signalés comme automates).
+- **Construire son atelier** : une activité qui se suffit à elle-même.
+
+### Des traces des autres
+
+Même absents, les autres joueurs laissent des signes de vie : classements, fantômes,
+constructions visibles dans la ville haute, messages sur un tableau d'affichage, « Jimmy
+est passé ici il y a 2 heures ». Le monde paraît habité parce qu'il l'est, simplement pas
+au même moment.
+
+### Rassembler les joueurs au même endroit et au même moment
+
+- **Un seul lieu au départ** : tout le monde arrive sur la même place. On ne disperse pas
+  quelques joueurs dans dix zones.
+- **Des rendez-vous** : une soirée course chaque semaine à heure fixe, des événements
+  annoncés par le crieur public. Mieux vaut 20 personnes le vendredi à 21 h que 20
+  personnes étalées sur la semaine.
+- **Jouer entre amis tout de suite** : on envoie un lien, l'ami arrive à côté de nous.
+
+### Faire venir les premiers joueurs
+
+- Communautés geek : forums et réseaux de jeux web, de développement de jeux, de
+  science-fiction, de steampunk.
+- Un **journal de bord** public (vidéos courtes, articles) qui raconte la construction du
+  monde : les gens suivent le projet avant même de jouer.
+- Les **contributeurs** du projet open source sont aussi les premiers habitants.
+- Des **vagues de bêta** : ouvrir par petits groupes, pour que chaque vague trouve du monde.
+
 ## Un monde fédéré
 
 Sawadee n'appartient pas à un seul serveur. Comme PeerTube ou Mastodon, il est fait de
