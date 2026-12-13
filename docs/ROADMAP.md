@@ -13,6 +13,7 @@
 
 ## Phase 2 : être ensemble
 - [ ] Serveur Colyseus, conçu comme un « serveur de zone » installable par n'importe qui
+- [ ] La zone est chargée depuis un `zone.json` (premier pas vers les paquets de zone)
 - [ ] Voir les autres joueurs bouger en temps réel (interpolation)
 - [ ] Pseudo et chat en bulles
 
@@ -37,10 +38,14 @@
 - [ ] Premiers testeurs (communautés geek), retours, itération
 - [ ] Explorer la VR (WebXR)
 
-## Phase 7 : le monde fédéré
-- [ ] Zones décrites par des données (décor, portails, règles) chargées depuis leur serveur
+## Phase 7 : le monde fédéré (voir [CREATION.md](CREATION.md))
+- [ ] Paquets de zone : décor, portails et règles chargés depuis leur serveur
 - [ ] Protocole client ↔ serveur de zone documenté et versionné
-- [ ] Image Docker et guide pour héberger sa propre zone
+- [ ] Installation en une commande (Docker + HTTPS automatique) et panneau d'administration web
+- [ ] Personnalisation niveau 1 : configuration depuis le panneau
+- [ ] Personnalisation niveau 2 : éditeur dans le jeu et kit de pièces (décor, circuit)
+- [ ] Personnalisation niveau 3 : import de modèles glTF, sons, textures (avec vérifications)
+- [ ] Personnalisation niveau 4 : scripts TypeScript exécutés dans un bac à sable côté serveur
 - [ ] Annuaire des zones et portails vers les zones communautaires
 - [ ] Règles de modération et possibilité de couper un portail
 - [ ] Score de confiance des joueurs et des serveurs communautaires (votes pondérés +

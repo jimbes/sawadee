@@ -62,3 +62,4 @@ sans logiciel de modélisation.
 - [Vision du projet](docs/VISION.md) : l'idée, les piliers, ce qu'on construit en premier
 - [Choix technologiques](docs/TECHNOLOGIE.md) : options étudiées et recommandation
 - [Feuille de route](docs/ROADMAP.md) : les étapes, de la maquette au monde partagé
+- [Héberger et personnaliser sa zone](docs/CREATION.md) : auto-hébergement et outils de création
