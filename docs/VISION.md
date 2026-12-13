@@ -119,6 +119,45 @@ héberge ferait planter la partie. Il pourra servir là où ces risques ne compt
 - **partage des fichiers** (cartes, textures, tenues) entre joueurs, à la manière de
   PeerTube, quand le monde deviendra volumineux.
 
+## Confiance entre joueurs *(plus tard)*
+
+Chaque joueur a un **score de confiance**, nourri par les autres joueurs. Il vient
+**compléter** le serveur qui fait autorité, sans le remplacer : le serveur *empêche* la
+triche pendant la partie, la confiance *écarte* les tricheurs et les comportements toxiques
+dans la durée.
+
+Un score fondé uniquement sur les votes se manipule facilement. Il doit donc être protégé :
+
+- **Faux comptes** : un tricheur crée dix comptes qui votent pour lui. Parade : un vote pèse
+  selon la confiance de celui qui vote, l'ancienneté de son compte et son temps de jeu.
+- **Votes de vengeance** : le perdant note mal le gagnant. Parade : on ne note que les
+  joueurs croisés en partie, et un vote isolé compte peu face à la tendance générale.
+- **Groupes organisés** qui s'entendent pour faire monter ou descendre quelqu'un. Parade :
+  repérer les votes qui viennent toujours des mêmes joueurs.
+- **Le vote seul ne suffit pas** : il est croisé avec des signaux automatiques mesurés par
+  le serveur (vitesses impossibles, précision anormale, déconnexions en pleine partie).
+
+À quoi il sert :
+
+- **Faire jouer ensemble** les joueurs de confiance comparable ;
+- **Ouvrir des droits** : héberger une partie privée, créer une zone communautaire,
+  modérer ;
+- **Noter aussi les serveurs communautaires**, pour savoir quelles zones sont fiables avant
+  d'y entrer.
+
+## Sans publicité
+
+Sawadee doit pouvoir exister **sans publicité**. La fédération y contribue : le noyau
+officiel reste petit (comptes, place d'accueil, modes classés), et les communautés
+hébergent leurs propres zones.
+
+Pistes de financement compatibles, à préciser :
+
+- **dons** et soutien récurrent (Liberapay, Open Collective…) ;
+- **éléments esthétiques** (tenues, peintures de véhicules) qui ne donnent **aucun
+  avantage** en jeu ;
+- **hébergement de zones** proposé clé en main à ceux qui ne veulent pas gérer de serveur.
+
 ## Questions ouvertes
 
 - **Création par les joueurs ?** Au-delà des zones communautaires hébergées, peut-on

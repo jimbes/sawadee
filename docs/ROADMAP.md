@@ -43,4 +43,6 @@
 - [ ] Image Docker et guide pour héberger sa propre zone
 - [ ] Annuaire des zones et portails vers les zones communautaires
 - [ ] Règles de modération et possibilité de couper un portail
+- [ ] Score de confiance des joueurs et des serveurs communautaires (votes pondérés +
+      signaux automatiques du serveur)
 - [ ] Pair-à-pair : parties privées entre amis, chat vocal, partage des fichiers
