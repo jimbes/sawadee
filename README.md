@@ -50,13 +50,18 @@ Sans serveur, le client passe automatiquement en mode solo.
 
 ## Mettre en ligne
 
-| Élément | Où | Comment |
-|---|---|---|
-| Client (fichiers statiques) | N'importe quel hébergement web, mutualisé compris | `VITE_SERVER_URL=wss://jeu.mon-domaine.fr npm run build`, puis envoyer `client/dist/` |
-| Serveur de zone | Un VPS (processus permanent + WebSocket) | `npm install` puis `npm run start:server`, derrière un proxy HTTPS (Caddy, Nginx) |
+`npm install` se fait sur votre ordinateur : on y fabrique des fichiers prêts à envoyer.
 
-Variables du serveur : `PORT` (2567 par défaut) et `ZONE` (dossier contenant
-`zone.json`, par défaut `zones/place-des-engrenages`).
+```bash
+VITE_SERVER_URL=wss://jeu.mon-domaine.fr npm run build:client   # → client/dist/
+npm run build:server                                            # → server/dist/
+```
+
+- `client/dist/` : site statique, à envoyer sur n'importe quel hébergement (mutualisé compris).
+- `server/dist/` : serveur autonome (`node app.js`), **aucune dépendance à installer**.
+
+Le guide complet (mutualisé PlanetHoster, VPS avec HTTPS automatique) est dans
+[docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md).
 
 ## Organisation du code
 
@@ -71,6 +76,7 @@ client/                 Le jeu dans le navigateur (TypeScript + Three.js + Vite)
 server/                 Serveur de zone (Node.js + Colyseus)
   src/ZoneRoom.ts       La zone : joueurs, validation des déplacements, chat
   src/automaton.ts      Le comportement des automates
+  build.mjs             Fabrique le paquet de déploiement autonome (server/dist/)
 shared/                 Code commun au client et au serveur (état synchronisé, messages)
 zones/                  Les zones, décrites par un zone.json (automates, point d'arrivée…)
 docs/                   Vision, choix techniques, feuille de route
@@ -87,3 +93,4 @@ suffit d'éditer `zones/place-des-engrenages/zone.json`.
 - [Feuille de route](docs/ROADMAP.md) : les étapes, de la maquette au monde partagé
 - [Héberger et personnaliser sa zone](docs/CREATION.md) : auto-hébergement et outils de création
 - [Construire, récolter, partager](docs/ECONOMIE.md) : construction, ressources et équilibre
+- [Mettre en ligne](docs/DEPLOIEMENT.md) : client sur le mutualisé, serveur sur le mutualisé ou un VPS
