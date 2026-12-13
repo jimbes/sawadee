@@ -1,0 +1,41 @@
+# Choix technologiques
+
+## Trois chemins possibles
+
+### 1. Construire sur une plateforme existante
+
+Roblox, VRChat, Resonite et d'autres permettent déjà de créer des mondes partagés.
+
+- ➕ Joueurs, serveurs, avatars et VR déjà fournis ; on se concentre sur le contenu.
+- ➖ Le monde appartient à la plateforme : ses règles, son économie, son public.
+  Sawadee ne serait qu'un « monde » parmi d'autres, pas un univers à part entière.
+
+### 2. Un moteur de jeu (Godot, Unity, Unreal)
+
+- ➕ Outils puissants pour la 3D, la physique, les animations. Godot est libre et gratuit.
+- ➖ Il faut installer un jeu ; l'export web existe mais reste plus lourd ; le multijoueur
+  et le serveur sont à construire de toute façon.
+
+### 3. Le web : 3D dans le navigateur + serveur temps réel
+
+- ➕ On rejoint Sawadee avec un simple lien, sur ordinateur, mobile ou casque VR (WebXR).
+  Itérations rapides, partage immédiat, aucune boutique d'applications.
+- ➖ Moins de puissance graphique qu'un moteur natif (sans gêne pour un style stylisé).
+
+## Recommandation : le web (chemin 3)
+
+C'est le meilleur point de départ pour Sawadee, parce que le pilier « accessible » et la
+présence des autres comptent plus que le réalisme graphique. Le monde reste à nous, et
+chaque version peut être testée par n'importe qui avec un lien.
+
+| Rôle | Outil proposé | Pourquoi |
+|---|---|---|
+| Langage | TypeScript | Le même langage côté navigateur et côté serveur |
+| Rendu 3D | Three.js | La bibliothèque 3D web la plus utilisée, très documentée |
+| Multijoueur | Colyseus (Node.js) | Serveur temps réel fait pour les jeux, synchronise l'état |
+| Persistance | PostgreSQL | Comptes, avatars, objets du monde |
+| Outillage | Vite | Démarrage et rechargement instantanés en développement |
+| VR (plus tard) | WebXR | Intégré à Three.js, fonctionne dans les casques Quest |
+
+Si un jour Sawadee a besoin de graphismes beaucoup plus riches, le serveur et la logique
+du monde pourront être conservés et un client Godot ou Unity ajouté à côté.
