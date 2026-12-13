@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Sawadee</title>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <div id="hud-title">
+      <span class="brand">SAWADEE</span>
+      <span class="subtitle">Place des Engrenages</span>
+    </div>
+
+    <div id="hud-help">
+      <span><kbd>ZQSD</kbd> / <kbd>WASD</kbd> / flèches : marcher</span>
+      <span><kbd>Maj</kbd> : courir</span>
+      <span><kbd>Espace</kbd> : sauter</span>
+      <span>Clic-glisser : caméra · Molette : zoom</span>
+    </div>
+
+    <div id="toast" aria-live="polite"></div>
+    <div id="joystick"><div id="joystick-knob"></div></div>
+    <div id="loading">Chauffe des chaudières…</div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

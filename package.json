@@ -1,0 +1,13 @@
+{
+  "name": "sawadee",
+  "private": true,
+  "description": "Sawadee : un monde virtuel rétro-futuriste à vapeur",
+  "workspaces": [
+    "client"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w client",
+    "build": "npm run build -w client",
+    "preview": "npm run preview -w client"
+  }
+}

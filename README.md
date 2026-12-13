@@ -10,9 +10,49 @@ un monde original, avec sa propre identité.
 > « Sawadee » vient du thaï *sawasdee* (สวัสดี) : « bonjour », la formule d'accueil.
 > C'est l'esprit du projet : un monde qui accueille.
 
+L'univers est **rétro-futuriste à vapeur** : un monde virtuel qui n'a pas évolué comme
+le nôtre, fait de laiton, de dirigeables et d'hologrammes qui grésillent. On y vient pour
+des **courses de glisseurs à vapeur** et des **battle royale**, et on se retrouve sur la
+place d'accueil entre deux parties.
+
 ## État du projet
 
-Phase 0 : cadrage de la vision. Aucun code pour l'instant.
+Phase 1 : la **Place des Engrenages**, place d'accueil en 3D où l'on se promène avec son
+avatar. Pas encore de multijoueur.
+
+## Lancer Sawadee
+
+Prérequis : [Node.js](https://nodejs.org) 20 ou plus récent.
+
+```bash
+npm install
+npm run dev
+```
+
+Puis ouvrir l'adresse affichée (par défaut http://localhost:5173). Vite affiche aussi une
+adresse réseau pour tester depuis un téléphone sur le même Wi-Fi.
+
+| Action | Clavier / souris | Tactile |
+|---|---|---|
+| Marcher | ZQSD, WASD ou flèches | Glisser sur la moitié gauche |
+| Courir | Maj | Pousser le joystick au bout |
+| Sauter | Espace | — |
+| Tourner la caméra | Clic-glisser | Glisser sur la moitié droite |
+| Zoom | Molette | — |
+
+## Organisation du code
+
+```
+client/                 Le jeu dans le navigateur (TypeScript + Three.js + Vite)
+  src/main.ts           Rendu, lumières, boucle de jeu
+  src/world/            Décor : place, tour de l'horloge, portails, ciel, ville, dirigeables
+  src/player/           Avatar, commandes, déplacement et collisions
+  src/camera/           Caméra à la troisième personne
+docs/                   Vision, choix techniques, feuille de route
+```
+
+Tout le décor est généré par le code (aucun fichier 3D externe) : on peut tout modifier
+sans logiciel de modélisation.
 
 ## Documents
 

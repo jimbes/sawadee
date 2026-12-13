@@ -1,0 +1,132 @@
+:root {
+  --brass: #d6a94e;
+  --amber: #ffb347;
+  --cyan: #6fe6ff;
+  --ink: rgba(20, 14, 12, 0.72);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #1a1210;
+  color: #f3e3c3;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#scene {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  touch-action: none;
+  cursor: grab;
+}
+#scene.dragging { cursor: grabbing; }
+
+#hud-title {
+  position: fixed;
+  top: 16px;
+  left: 20px;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  text-shadow: 0 0 12px rgba(255, 170, 70, 0.6), 0 2px 2px #000;
+}
+#hud-title .brand {
+  font-size: 30px;
+  letter-spacing: 0.35em;
+  color: var(--brass);
+}
+#hud-title .subtitle {
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+#hud-help {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 8px 16px;
+  font-size: 13px;
+  background: var(--ink);
+  border: 1px solid rgba(214, 169, 78, 0.45);
+  border-radius: 6px;
+  pointer-events: none;
+}
+kbd {
+  font-family: inherit;
+  padding: 0 5px;
+  border: 1px solid var(--brass);
+  border-radius: 3px;
+  color: var(--amber);
+}
+
+#toast {
+  position: fixed;
+  top: 22%;
+  left: 50%;
+  transform: translate(-50%, -8px);
+  padding: 12px 22px;
+  font-size: 18px;
+  text-align: center;
+  background: var(--ink);
+  border: 1px solid var(--cyan);
+  border-radius: 6px;
+  box-shadow: 0 0 18px rgba(111, 230, 255, 0.35);
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none;
+}
+#toast.visible { opacity: 1; transform: translate(-50%, 0); }
+#toast small { display: block; margin-top: 4px; font-size: 13px; opacity: 0.75; }
+
+#joystick {
+  position: fixed;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 50%;
+  border: 2px solid rgba(214, 169, 78, 0.6);
+  background: rgba(20, 14, 12, 0.35);
+  display: none;
+  pointer-events: none;
+}
+#joystick.visible { display: block; }
+#joystick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 50px;
+  height: 50px;
+  margin: -25px 0 0 -25px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f5d27a, #8a6220);
+}
+
+#loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  letter-spacing: 0.15em;
+  color: var(--brass);
+  background: #1a1210;
+  transition: opacity 0.6s;
+}
+#loading.hidden { opacity: 0; pointer-events: none; }
+
+@media (hover: none) {
+  #hud-help { display: none; }
+}

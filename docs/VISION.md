@@ -45,12 +45,43 @@ Le plus petit Sawadee qui donne déjà l'impression d'une vie virtuelle :
 Si l'on peut envoyer un lien à un ami, le retrouver sur la place et discuter avec lui,
 le cœur de Sawadee existe.
 
+## Public
+
+D'abord **les geeks** : joueurs, passionnés de science-fiction, de jeux vidéo et de
+technique, prêts à tester une version brute et à faire des retours. L'ouverture au grand
+public doit rester possible rapidement : pas de choix qui l'empêcherait (interface
+compréhensible, accès par un lien, pas de prérequis matériel).
+
+## Ambiance : le rétro-futurisme à vapeur
+
+Sawadee est un monde virtuel **qui n'a pas évolué comme le nôtre**. Comme si l'informatique
+était née au temps de la vapeur : écrans à tubes cathodiques sertis de laiton, câbles gainés
+de tissu, hologrammes qui grésillent comme des projecteurs de cinéma, dirigeables au-dessus
+des toits, néons au gaz.
+
+- **Matières** : laiton, cuivre, bois verni, fonte, verre teinté, cuir.
+- **Couleurs** : ambre, bronze et vert-de-gris, relevés de lumières cyan et orangées.
+- **Lumière** : crépuscule permanent, brume, vapeur, lampes chaudes.
+- **Style graphique** : stylisé, formes simples et lisibles (*low poly*), pas de
+  photoréalisme. C'est plus réalisable, plus léger dans le navigateur, et ça vieillit mieux.
+
+## Activités phares
+
+1. **Courses de véhicules** : des engins volants à vapeur, rapides et nerveux, sur des
+   circuits vertigineux (canyons, docks de dirigeables, ruelles de la ville haute).
+   Course pure, sensation de vitesse, risque de casse.
+2. **Battle royale** : des joueurs largués sur une île, une zone qui se resserre (un
+   brouillard de vapeur toxique, par exemple), un seul survivant ou une seule équipe.
+
+La **place d'accueil** reste le cœur : on s'y retrouve entre amis, on choisit son activité
+et on y revient après chaque partie.
+
+Ces deux activités sont des jeux d'action en temps réel : elles imposent un serveur qui
+fait autorité (anti-triche) et une bonne gestion de la latence (voir
+[TECHNOLOGIE.md](TECHNOLOGIE.md)).
+
 ## Questions ouvertes
 
-À trancher ensemble au fil du projet :
-
-- **Pour qui ?** Le grand public, une communauté précise, des amis d'abord ?
-- **Quelle ambiance ?** Visuel stylisé (*low poly*, cartoon), rétro, futuriste ?
-- **Que fait-on dans Sawadee ?** Quelles sont les trois premières activités ?
 - **Création par les joueurs ?** Peut-on construire ses propres lieux, et dès quand ?
 - **Modèle** : projet open source, projet personnel, future entreprise ?
+- **Progression** : que garde-t-on d'une partie à l'autre (véhicules, tenues, réputation) ?
