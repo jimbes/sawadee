@@ -63,3 +63,4 @@ sans logiciel de modélisation.
 - [Choix technologiques](docs/TECHNOLOGIE.md) : options étudiées et recommandation
 - [Feuille de route](docs/ROADMAP.md) : les étapes, de la maquette au monde partagé
 - [Héberger et personnaliser sa zone](docs/CREATION.md) : auto-hébergement et outils de création
+- [Construire, récolter, partager](docs/ECONOMIE.md) : construction, ressources et équilibre

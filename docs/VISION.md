@@ -73,6 +73,10 @@ des toits, néons au gaz.
 2. **Battle royale** : des joueurs largués sur une île, une zone qui se resserre (un
    brouillard de vapeur toxique, par exemple), un seul survivant ou une seule équipe.
 
+3. **Construire** : chacun a son atelier dans la ville haute et façonne le monde avec des
+   pièces mécaniques qui fonctionnent ; récolter et fabriquer donne accès aux pièces rares,
+   sans jamais bloquer ceux qui préfèrent simplement créer (voir [ECONOMIE.md](ECONOMIE.md)).
+
 La **place d'accueil** reste le cœur : on s'y retrouve entre amis, on choisit son activité
 et on y revient après chaque partie.
 

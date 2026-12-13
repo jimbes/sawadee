@@ -1,6 +1,6 @@
 # Héberger et personnaliser sa zone
 
-> Proposition de conception. Rien n'est encore construit : c'est la cible de la phase 7
+> Proposition de conception. Rien n'est encore construit : c'est la cible des phases 7 et 9
 > de la [feuille de route](ROADMAP.md), mais elle oriente les choix dès la phase 2.
 
 ## Principe : une zone = un paquet

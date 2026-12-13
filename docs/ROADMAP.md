@@ -38,12 +38,23 @@
 - [ ] Premiers testeurs (communautés geek), retours, itération
 - [ ] Explorer la VR (WebXR)
 
-## Phase 7 : le monde fédéré (voir [CREATION.md](CREATION.md))
-- [ ] Paquets de zone : décor, portails et règles chargés depuis leur serveur
+## Phase 7 : construire (voir [ECONOMIE.md](ECONOMIE.md) et [CREATION.md](CREATION.md))
+- [ ] Paquets de zone : décor, portails et règles décrits par des données
+- [ ] Éditeur dans le jeu et kit de pièces (décor, circuit), construction à plusieurs
+- [ ] Ateliers : une parcelle personnelle par joueur dans la ville haute, mode libre
+- [ ] Mécanismes qui fonctionnent (chaudières, engrenages, portes, ascenseurs)
+
+## Phase 8 : récolter et fabriquer
+- [ ] Ressources, gisements personnels, fabrication de pièces rares
+- [ ] Garde-fous : rendements décroissants, bonus de repos, entrepôts limités, entretien
+- [ ] Récompenses par plusieurs chemins (courses, battle royale, création, événements)
+- [ ] Échanges entre joueurs avec taxe, pièces importantes liées au compte
+- [ ] Libération des parcelles inactives avec sauvegarde de la construction
+
+## Phase 9 : le monde fédéré (voir [CREATION.md](CREATION.md))
 - [ ] Protocole client ↔ serveur de zone documenté et versionné
 - [ ] Installation en une commande (Docker + HTTPS automatique) et panneau d'administration web
 - [ ] Personnalisation niveau 1 : configuration depuis le panneau
-- [ ] Personnalisation niveau 2 : éditeur dans le jeu et kit de pièces (décor, circuit)
 - [ ] Personnalisation niveau 3 : import de modèles glTF, sons, textures (avec vérifications)
 - [ ] Personnalisation niveau 4 : scripts TypeScript exécutés dans un bac à sable côté serveur
 - [ ] Annuaire des zones et portails vers les zones communautaires
