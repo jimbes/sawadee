@@ -5,74 +5,67 @@ Sawadee se compose de deux parties qui s'hébergent séparément :
 | Partie | Ce que c'est | Hébergement |
 |---|---|---|
 | **Le client** | Des fichiers statiques (HTML, JS, CSS) | N'importe quel hébergement web, mutualisé compris |
-| **Le serveur de zone** | Un programme Node.js qui tourne en continu et parle en WebSocket | Un VPS (sûr) ou un mutualisé avec Node.js (à tester) |
+| **Le serveur de zone** | Un programme Node.js qui tourne en continu et parle en WebSocket | Un VPS, ou tout hébergement qui laisse passer les WebSocket (pas le mutualisé N0C, voir 3a) |
 
 **Dans les deux cas, `npm install` se fait sur votre ordinateur, pas sur l'hébergement.**
 On y fabrique des fichiers prêts à l'emploi, qu'il suffit ensuite d'envoyer.
 
-## 1. Fabriquer les fichiers (sur votre ordinateur)
+## 1. Le client sur l'hébergement web
+
+Le client est un site statique. Le script `scripts/deploy-client.sh` le construit et
+l'envoie par SSH (rsync) :
 
 ```bash
-npm install
+npm install                        # une fois
+scripts/deploy-client.sh --essai   # montre ce qui serait envoyé ou supprimé
+scripts/deploy-client.sh           # construit et envoie
+```
 
-# Le client, en lui indiquant l'adresse du serveur de zone
-VITE_SERVER_URL=wss://jeu.mon-domaine.fr npm run build:client
+Par défaut, il envoie vers l'alias SSH `n0c`, dans le dossier `sawadee/`. Pour un autre
+hébergement : `SAWADEE_SSH=mon-alias SAWADEE_DIR=public_html scripts/deploy-client.sh`.
+Sans accès SSH, on peut aussi lancer `npm run build:client` et envoyer **le contenu** de
+`client/dist/` par FTP ou par le gestionnaire de fichiers.
 
-# Le serveur, en un paquet autonome
+### L'adresse du serveur de zone : `config.json`
+
+Le jeu lit au démarrage un fichier `config.json` posé à côté de `index.html` :
+
+```json
+{ "serveurDeZone": "wss://zone.mon-domaine.fr" }
+```
+
+- vide (`""`) : le jeu démarre directement en **mode solo** ;
+- une adresse `wss://…` : le jeu se connecte à ce serveur de zone.
+
+Le script copie `client/config.production.json` à cet endroit. On peut aussi modifier
+`config.json` directement sur l'hébergement, sans rien reconstruire (mais le prochain
+envoi le remplacera : pensez à reporter le changement dans `config.production.json`).
+
+Sans serveur de zone joignable, le jeu fonctionne en **mode solo** : la place, le circuit
+et les records restent accessibles.
+
+## 2. Fabriquer le serveur de zone (sur votre ordinateur)
+
+```bash
 npm run build:server
 ```
 
-Sous Windows (PowerShell), la première commande de build s'écrit :
-`$env:VITE_SERVER_URL="wss://jeu.mon-domaine.fr"; npm run build:client`
+Résultat dans `server/dist/`, **sans dépendance à installer** :
 
-Résultat :
+- `app.js` : tout le serveur en un seul fichier ;
+- `package.json` : minimal ;
+- `zone/zone.json` : la zone servie (automates, point d'arrivée…).
 
-- `client/dist/` : le site à envoyer sur l'hébergement web ;
-- `server/dist/` : le serveur complet, **sans dépendance à installer** :
-  - `app.js` : tout le serveur en un seul fichier ;
-  - `package.json` : minimal ;
-  - `zone/zone.json` : la zone servie (automates, point d'arrivée…).
+Le serveur a besoin d'un hébergement qui laisse passer les **WebSocket** et garde le
+programme allumé en continu.
 
-## 2. Le client sur le mutualisé
+## 3a. Le mutualisé PlanetHoster (N0C) : ne convient pas au serveur
 
-Envoyer **le contenu** de `client/dist/` (par FTP ou le gestionnaire de fichiers) dans le
-dossier du site ou d'un sous-domaine, par exemple `public_html/` ou `sawadee.mon-domaine.fr/`.
-
-C'est tout. Sans serveur de zone joignable, le jeu fonctionne en **mode solo** : on peut
-déjà montrer la place.
-
-## 3a. Le serveur sur le mutualisé PlanetHoster *(expérimental)*
-
-PlanetHoster permet de lancer des applications Node.js depuis son interface N0C. Ce qui
-n'est **pas garanti** sur un mutualisé : que les connexions WebSocket passent, et que le
-processus ne soit pas limité ou coupé. Le test est rapide et ne coûte rien.
-
-À savoir : si l'hébergeur met le serveur en veille quand personne n'est connecté, ce n'est
-pas grave à ce stade. Une zone vide se ferme de toute façon et se recrée à l'arrivée du
-premier joueur.
-
-Étapes (les intitulés exacts de l'interface N0C peuvent différer) :
-
-1. Créer un sous-domaine, par exemple `jeu.mon-domaine.fr`, avec HTTPS activé.
-2. Envoyer le contenu de `server/dist/` dans un dossier **hors** du site public, par
-   exemple `~/sawadee-zone/`.
-3. Dans N0C, créer une **application Node.js** :
-   - version de Node.js : **20 ou plus** ;
-   - dossier de l'application : `sawadee-zone` ;
-   - fichier de démarrage : `app.js` ;
-   - adresse : le sous-domaine `jeu.mon-domaine.fr`.
-4. Démarrer l'application. **Pas besoin de lancer « npm install »** : tout est dans
-   `app.js`. Le port est fourni par l'hébergeur (variable `PORT`), le serveur s'y adapte.
-5. Fabriquer le client avec `VITE_SERVER_URL=wss://jeu.mon-domaine.fr` (sans numéro de
-   port) et l'envoyer (étape 2).
-
-**Verdict** : ouvrir le jeu et regarder l'encart en haut à droite.
-
-- « 1 voyageur · 4 automates » : **ça fonctionne**. Tester ensuite à plusieurs, sur
-  plusieurs minutes, pour vérifier que les connexions tiennent.
-- « Mode solo : serveur injoignable » : le mutualisé ne laisse pas passer le serveur.
-  Vérifier le journal de l'application dans N0C. Si le serveur a démarré mais que la
-  connexion échoue, les WebSocket sont probablement bloquées : passer à un VPS (3b).
+Testé en décembre 2026 et confirmé par le support PlanetHoster : les applications
+Node.js du mutualisé N0C (Phusion Passenger derrière LiteSpeed) reçoivent bien les
+requêtes HTTP, mais **pas les WebSocket**. L'en-tête `Upgrade` est retiré en route, et
+aucune option ne permet de l'activer. Colyseus ne fonctionnant qu'en WebSocket, le
+serveur de zone doit tourner ailleurs (3b). Le client, lui, y est très bien.
 
 ## 3b. Le serveur sur un VPS (recommandé à terme)
 
@@ -120,7 +113,10 @@ sudo systemctl reload caddy
 journalctl -u sawadee-zone -f   # voir le journal du serveur
 ```
 
+Enfin, indiquer au client l'adresse du serveur : `"serveurDeZone": "wss://jeu.mon-domaine.fr"`
+dans `client/config.production.json`, puis relancer `scripts/deploy-client.sh`.
+
 ## Mettre à jour
 
-Refaire l'étape 1, renvoyer les fichiers, puis redémarrer l'application (N0C) ou le
-service (`sudo systemctl restart sawadee-zone`).
+Client : relancer `scripts/deploy-client.sh`. Serveur : refaire `npm run build:server`,
+renvoyer `server/dist/`, puis `sudo systemctl restart sawadee-zone`.

@@ -6,12 +6,14 @@ import { Avatar, defaultLook } from './player/avatar';
 import { PlayerController } from './player/controller';
 import { Input } from './player/input';
 import type { ChatMessage, JoinOptions } from '@sawadee/shared';
+import { loadConfig } from './config';
 import { ZoneConnection } from './network/connection';
 import { RemoteEntity } from './network/remoteEntity';
 import { ChatUI } from './ui/chat';
 import { Nameplate } from './ui/sprites';
 import { showWelcome } from './ui/welcome';
 import { palette } from './world/materials';
+import { RaceMode } from './race/raceMode';
 import { createPlaza, type Portal } from './world/plaza';
 import { Airship, createSky, createSkyline } from './world/sky';
 
@@ -47,7 +49,13 @@ sun.shadow.camera.near = 1;
 sun.shadow.camera.far = 200;
 sun.shadow.bias = -0.0005;
 sun.shadow.normalBias = 0.03;
-scene.add(sun, new THREE.HemisphereLight(0xffd2a0, 0x2a1d1a, 0.7));
+scene.add(sun, sun.target, new THREE.HemisphereLight(0xffd2a0, 0x2a1d1a, 0.7));
+
+/** L'ombre du soleil couvre un carré de 96 m : on le recentre sur ce qu'on regarde. */
+function aimSun(focus: THREE.Vector3): void {
+  sun.target.position.set(focus.x, 0, focus.z);
+  sun.position.copy(sun.target.position).addScaledVector(sunDirection, 80);
+}
 
 // --- Monde ------------------------------------------------------------------
 const sky = createSky(sunDirection);
@@ -74,6 +82,8 @@ interface LocalPlayer {
 let local: LocalPlayer | null = null;
 
 // --- Réseau -----------------------------------------------------------------
+const configReady = loadConfig();
+let soloByChoice = false;
 let connection: ZoneConnection | null = null;
 const remotes = new Map<string, RemoteEntity>();
 const presence = document.getElementById('presence')!;
@@ -81,7 +91,9 @@ const presence = document.getElementById('presence')!;
 function updatePresence(): void {
   if (!local) return;
   if (!connection) {
-    presence.innerHTML = '<span class="solo">Mode solo : serveur injoignable</span>';
+    presence.innerHTML = soloByChoice
+      ? '<span class="solo">Mode solo</span>'
+      : '<span class="solo">Mode solo : serveur injoignable</span>';
     return;
   }
   let players = 1;
@@ -113,12 +125,22 @@ async function enter(options: JoinOptions): Promise<void> {
   avatar.object.add(nameplate.object);
   scene.add(avatar.object);
   local = { controller, avatar, nameplate };
+  coat = options.coat;
   followCamera.yaw = 0;
 
+  const config = await configReady;
+  if (!config.zoneServer) {
+    soloByChoice = true;
+    chat.push({ name: 'Sawadee', text: 'Tu explores Sawadee en solo pour le moment.', kind: 'systeme' });
+    updatePresence();
+    return;
+  }
+
   try {
-    connection = await ZoneConnection.join(options, {
+    connection = await ZoneConnection.join(config.zoneServer, options, {
       onAvatarAdded: (key, state) => {
         const entity = new RemoteEntity(state);
+        entity.object.visible = !race?.object.visible;
         remotes.set(key, entity);
         scene.add(entity.object);
         updatePresence();
@@ -156,18 +178,76 @@ async function enter(options: JoinOptions): Promise<void> {
 
 // --- Interface --------------------------------------------------------------
 const toast = document.getElementById('toast')!;
+const help = document.getElementById('hud-help')!;
+const subtitle = document.querySelector<HTMLElement>('#hud-title .subtitle')!;
+const plazaHelp = help.innerHTML;
+const raceHelp = [
+  '<span><kbd>ZQSD</kbd> / <kbd>WASD</kbd> / flèches : piloter</span>',
+  '<span><kbd>Maj</kbd> : vapeur</span>',
+  '<span><kbd>R</kbd> : recommencer</span>',
+  '<span><kbd>Échap</kbd> : revenir sur la place</span>',
+  '<span><kbd>Entrée</kbd> : discuter</span>',
+].join('');
 let nearbyPortal: Portal | null = null;
 
 function updatePortalHint(position: THREE.Vector3): void {
   const near = plaza.portals.find((p) => p.position.distanceTo(position) < 7.5) ?? null;
   if (near === nearbyPortal) return;
   nearbyPortal = near;
-  if (near) {
-    toast.innerHTML = `${near.name}<small>${near.description} · bientôt disponible</small>`;
-    toast.classList.add('visible');
-  } else {
-    toast.classList.remove('visible');
+  toast.classList.toggle('visible', near !== null);
+  toast.classList.toggle('actionable', near?.id === 'docks');
+  if (!near) return;
+  toast.innerHTML =
+    near.id === 'docks'
+      ? `${near.name}<small>${near.description}</small><button type="button" id="toast-action">Entrer <kbd>E</kbd></button>`
+      : `${near.name}<small>${near.description} · bientôt disponible</small>`;
+  toast.querySelector('#toast-action')?.addEventListener('click', enterRace);
+}
+
+// --- Course -----------------------------------------------------------------
+let coat: number = defaultLook.coat;
+let race: RaceMode | null = null;
+
+function setPlazaVisible(visible: boolean): void {
+  plaza.object.visible = visible;
+  if (local) local.avatar.object.visible = visible;
+  remotes.forEach((r) => (r.object.visible = visible));
+}
+
+function enterRace(): void {
+  if (!local || race?.object.visible) return;
+  if (!race) {
+    race = new RaceMode(coat, exitRace);
+    scene.add(race.object);
   }
+  nearbyPortal = null;
+  toast.classList.remove('visible', 'actionable');
+  setPlazaVisible(false);
+  help.innerHTML = raceHelp;
+  subtitle.textContent = 'Circuit des Docks';
+  scene.fog = new THREE.Fog(palette.fog, 80, 420);
+  race.setVisible(true);
+  race.start();
+}
+
+function exitRace(): void {
+  if (!race || !local) return;
+  race.setVisible(false);
+  race.releaseCamera(camera);
+  setPlazaVisible(true);
+  help.innerHTML = plazaHelp;
+  subtitle.textContent = 'Place des Engrenages';
+  scene.fog = new THREE.Fog(palette.fog, 45, 320);
+  aimSun(new THREE.Vector3());
+
+  // Retour devant le portail du circuit, face au centre de la place. Assez loin du
+  // portail pour que la caméra, placée derrière le joueur, ne soit pas dans son voile.
+  const portal = plaza.portals.find((p) => p.id === 'docks')!;
+  const outward = portal.position.clone().setY(0).normalize();
+  local.controller.position.copy(outward.clone().multiplyScalar(19));
+  local.controller.velocity.set(0, 0, 0);
+  local.controller.heading = Math.atan2(-outward.x, -outward.z);
+  followCamera.yaw = Math.atan2(outward.x, outward.z);
 }
 
 window.addEventListener('resize', () => {
@@ -185,7 +265,10 @@ renderer.setAnimationLoop((timestamp) => {
   const dt = Math.min(timer.getDelta(), 0.05); // évite les grands sauts en cas de ralentissement
   const time = timer.getElapsed();
 
-  if (local) {
+  if (race?.object.visible) {
+    race.update(dt, time, input, camera);
+    aimSun(race.focus);
+  } else if (local) {
     const { controller, avatar, nameplate } = local;
     controller.update(dt, input, followCamera.yaw, plaza.colliders, plaza.radius);
     avatar.object.position.copy(controller.position);
@@ -194,6 +277,7 @@ renderer.setAnimationLoop((timestamp) => {
     nameplate.update(dt, 0);
     followCamera.update(dt, controller.position, input.consumeLook(), input.consumeZoom());
     updatePortalHint(controller.position);
+    if (input.consumePress('KeyE') && nearbyPortal?.id === 'docks') enterRace();
     connection?.sendMove(
       {
         x: controller.position.x,
@@ -210,14 +294,19 @@ renderer.setAnimationLoop((timestamp) => {
     camera.position.set(Math.sin(angle) * 42, 16, Math.cos(angle) * 42);
     camera.lookAt(0, 6, 0);
   }
+  input.clearPresses();
 
   remotes.forEach((entity) => entity.update(dt, camera));
   sky.position.copy(camera.position);
-  plaza.update(time, dt);
+  if (plaza.object.visible) plaza.update(time, dt);
   airships.forEach((ship) => ship.update(dt));
 
   renderer.render(scene, camera);
 });
 
 document.getElementById('loading')!.classList.add('hidden');
-showWelcome(enter);
+// Lien direct vers le circuit : https://…/?course
+showWelcome(async (options) => {
+  await enter(options);
+  if (new URLSearchParams(location.search).has('course')) enterRace();
+});

@@ -24,6 +24,10 @@ Phase 2 : la **Place des Engrenages** est partagée. On s'y retrouve à plusieur
 voit bouger, on discute, et des **automates** (guide, mécanicienne, crieur, balayeur)
 animent la place même quand on est seul.
 
+Phase 3 commencée : le portail du **Circuit des Docks** mène à une course contre la montre
+en glisseur à vapeur (3 tours, arches de pointage, record et fantôme de sa meilleure
+course). Lien direct : ajouter `?course` à l'adresse du jeu.
+
 ## Lancer Sawadee en local
 
 Prérequis : [Node.js](https://nodejs.org) 20 ou plus récent.
@@ -47,18 +51,32 @@ Sans serveur, le client passe automatiquement en mode solo.
 | Tourner la caméra | Clic-glisser | Glisser sur la moitié droite |
 | Zoom | Molette | — |
 | Discuter | Entrée (Entrée pour envoyer, Échap pour fermer) | Bouton 💬 |
+| Entrer dans un portail | E (ou le bouton de la bulle) | Bouton de la bulle |
+
+Sur le circuit :
+
+| Action | Clavier | Tactile |
+|---|---|---|
+| Accélérer / freiner | Z / S, W / S ou flèches | Joystick vers le haut / le bas |
+| Tourner | Q / D, A / D ou flèches | Joystick à gauche / à droite |
+| Vapeur (accélération) | Maj | Pousser le joystick au bout |
+| Recommencer | R | Bouton « Rejouer » à l'arrivée |
+| Revenir sur la place | Échap | Bouton ✕ |
 
 ## Mettre en ligne
 
 `npm install` se fait sur votre ordinateur : on y fabrique des fichiers prêts à envoyer.
 
 ```bash
-VITE_SERVER_URL=wss://jeu.mon-domaine.fr npm run build:client   # → client/dist/
-npm run build:server                                            # → server/dist/
+scripts/deploy-client.sh   # construit le client et l'envoie par SSH (rsync)
+npm run build:server       # → server/dist/, serveur autonome (node app.js)
 ```
 
-- `client/dist/` : site statique, à envoyer sur n'importe quel hébergement (mutualisé compris).
-- `server/dist/` : serveur autonome (`node app.js`), **aucune dépendance à installer**.
+- Le client est un site statique, pour n'importe quel hébergement (mutualisé compris).
+  L'adresse du serveur de zone se règle dans `client/config.production.json`, copié en
+  `config.json` à côté de la page : vide, le jeu démarre directement en mode solo.
+- `server/dist/` : serveur autonome, **aucune dépendance à installer**. Il lui faut un
+  hébergement qui laisse passer les WebSocket (un VPS, par exemple).
 
 Le guide complet (mutualisé PlanetHoster, VPS avec HTTPS automatique) est dans
 [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md).
@@ -67,12 +85,14 @@ Le guide complet (mutualisé PlanetHoster, VPS avec HTTPS automatique) est dans
 
 ```
 client/                 Le jeu dans le navigateur (TypeScript + Three.js + Vite)
-  src/main.ts           Rendu, lumières, boucle de jeu, arrivée du joueur
+  src/main.ts           Rendu, lumières, boucle de jeu, arrivée du joueur, passage place ↔ circuit
+  src/config.ts         Lecture de config.json (adresse du serveur de zone)
   src/world/            Décor : place, tour de l'horloge, portails, ciel, ville, dirigeables
   src/player/           Avatar, automates, commandes, déplacement et collisions
   src/camera/           Caméra à la troisième personne
   src/network/          Connexion au serveur, personnages distants
   src/ui/               Écran d'arrivée, chat, étiquettes et bulles
+  src/race/             Circuit des Docks : piste, port, glisseur, chrono, fantôme, affichage
 server/                 Serveur de zone (Node.js + Colyseus)
   src/ZoneRoom.ts       La zone : joueurs, validation des déplacements, chat
   src/automaton.ts      Le comportement des automates
@@ -80,6 +100,7 @@ server/                 Serveur de zone (Node.js + Colyseus)
 shared/                 Code commun au client et au serveur (état synchronisé, messages)
 zones/                  Les zones, décrites par un zone.json (automates, point d'arrivée…)
 docs/                   Vision, choix techniques, feuille de route
+scripts/                Mise en ligne du client (deploy-client.sh)
 ```
 
 Tout le décor est généré par le code (aucun fichier 3D externe) : on peut tout modifier

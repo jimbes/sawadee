@@ -10,6 +10,8 @@ export interface CircleCollider {
 }
 
 export interface Portal {
+  /** Identifiant de l'activité : « docks » (courses), « ile » (battle royale). */
+  id: string;
   name: string;
   description: string;
   position: THREE.Vector3;
@@ -51,8 +53,8 @@ export function createPlaza(): Plaza {
 
   // Portails vers les activités (inactifs pour l'instant)
   const portalDefs = [
-    { name: 'Circuit des Docks', description: 'Courses de glisseurs à vapeur', angle: -Math.PI / 2 - 0.55, colorA: 0x1b6f8a, colorB: palette.cyan },
-    { name: "L'Île Brumeuse", description: 'Battle royale', angle: -Math.PI / 2 + 0.55, colorA: 0x8a2d10, colorB: 0xff8a3d },
+    { id: 'docks', name: 'Circuit des Docks', description: 'Courses de glisseurs à vapeur', angle: -Math.PI / 2 - 0.55, colorA: 0x1b6f8a, colorB: palette.cyan },
+    { id: 'ile', name: "L'Île Brumeuse", description: 'Battle royale', angle: -Math.PI / 2 + 0.55, colorA: 0x8a2d10, colorB: 0xff8a3d },
   ];
   for (const def of portalDefs) {
     const portal = createPortal(def.name.toUpperCase(), def.colorA, def.colorB);
@@ -62,7 +64,7 @@ export function createPlaza(): Plaza {
     object.add(portal.object);
     updaters.push(portal.update);
     colliders.push({ x: position.x, z: position.z, radius: 3.9 });
-    portals.push({ name: def.name, description: def.description, position });
+    portals.push({ id: def.id, name: def.name, description: def.description, position });
   }
 
   const hologram = createHologram();

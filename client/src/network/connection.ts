@@ -1,6 +1,5 @@
 import { Callbacks, Client, type Room } from '@colyseus/sdk';
 import {
-  DEFAULT_SERVER_PORT,
   MOVE_SEND_HZ,
   ZONE_ROOM,
   ZoneState,
@@ -9,18 +8,6 @@ import {
   type JoinOptions,
   type MoveMessage,
 } from '@sawadee/shared';
-
-/**
- * Adresse du serveur de zone. En production, la définir au moment du build :
- *   VITE_SERVER_URL=wss://jeu.mon-domaine.fr npm run build
- * Par défaut : même machine que la page, port 2567.
- */
-function serverUrl(): string {
-  const configured = import.meta.env.VITE_SERVER_URL as string | undefined;
-  if (configured) return configured;
-  const protocol = location.protocol === 'https:' ? 'wss' : 'ws';
-  return `${protocol}://${location.hostname || 'localhost'}:${DEFAULT_SERVER_PORT}`;
-}
 
 interface AvatarCallbacks {
   onAdd(property: 'avatars', handler: (avatar: AvatarState, key: string) => void): void;
@@ -48,8 +35,13 @@ export class ZoneConnection {
     return this.room.sessionId;
   }
 
-  static async join(options: JoinOptions, events: ZoneEvents, timeoutMs = 10000): Promise<ZoneConnection> {
-    const client = new Client(serverUrl());
+  static async join(
+    serverUrl: string,
+    options: JoinOptions,
+    events: ZoneEvents,
+    timeoutMs = 10000,
+  ): Promise<ZoneConnection> {
+    const client = new Client(serverUrl);
     const joining = client.joinOrCreate(ZONE_ROOM, options, ZoneState);
     let timedOut = false;
     // Si la connexion aboutit après le délai, on la referme : sinon le serveur garderait

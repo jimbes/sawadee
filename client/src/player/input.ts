@@ -7,6 +7,8 @@
  */
 export class Input {
   private readonly keys = new Set<string>();
+  /** Touches appuyées depuis la dernière lecture (actions ponctuelles : E, R, Échap…). */
+  private readonly presses = new Set<string>();
   private look = { x: 0, y: 0 };
   private zoom = 0;
   private jumpRequested = false;
@@ -25,6 +27,7 @@ export class Input {
       if (e.target instanceof HTMLInputElement) return; // on est en train d'écrire
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
       if (e.code === 'Space' && !e.repeat) this.jumpRequested = true;
+      if (!e.repeat) this.presses.add(e.code);
       this.keys.add(e.code);
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
@@ -74,6 +77,16 @@ export class Input {
     const delta = this.zoom;
     this.zoom = 0;
     return delta;
+  }
+
+  /** Vrai une seule fois par appui sur la touche (code physique, par ex. « KeyE »). */
+  consumePress(code: string): boolean {
+    return this.presses.delete(code);
+  }
+
+  /** Oublie les appuis non lus : à appeler à la fin de chaque image. */
+  clearPresses(): void {
+    this.presses.clear();
   }
 
   consumeJump(): boolean {

@@ -19,16 +19,19 @@
 - [x] Chat et bulles au-dessus des personnages
 - [x] Automates gérés par le serveur : ronde, salutations, répliques
 - [x] Mode solo automatique si le serveur est injoignable
-- [ ] Mise en ligne de test : client sur le mutualisé, serveur sur un VPS
+- [x] Client en ligne sur le mutualisé (sawadee.besse.dev), en mode solo
+- [ ] Serveur de zone sur un VPS (le mutualisé N0C bloque les WebSocket)
 - [ ] Tableau d'affichage : laisser un message que les suivants liront
 
-## Phase 3 : premier prototype de course
-- [ ] Un véhicule volant à vapeur, pilotable en solo (physique Rapier)
-- [ ] Un circuit simple avec points de passage et chronomètre
-- [ ] Contre-la-montre contre les fantômes des meilleurs temps
+## Phase 3 : premier prototype de course *(en cours)*
+- [x] Un glisseur à vapeur pilotable en solo (physique « arcade » maison, sans moteur
+      physique : Rapier viendra avec la course multijoueur, si besoin)
+- [x] Le Circuit des Docks : piste sur pilotis, arches de pointage, chronomètre, 3 tours
+- [x] Contre-la-montre contre le fantôme de sa meilleure course (gardé dans le navigateur)
+- [x] Portail depuis la place d'accueil vers le circuit
+- [ ] Classement et fantômes partagés entre joueurs (avec le serveur)
 - [ ] Pilotes automates pour compléter les courses
 - [ ] Course multijoueur : serveur qui fait autorité, prédiction côté client
-- [ ] Portail depuis la place d'accueil vers le circuit
 
 ## Phase 4 : avoir une identité
 - [ ] Personnalisation de l'avatar et du véhicule
