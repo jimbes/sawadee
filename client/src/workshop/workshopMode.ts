@@ -10,6 +10,8 @@ const MAX_HEIGHT = 12;
 const MAX_PIECES = 1500;
 const STORAGE_KEY = 'sawadee.atelier';
 const GEAR_SPEED = 1.6;
+/** Écran tactile : pas de survol, des doigts moins précis qu'une souris. */
+const TOUCH = typeof matchMedia === 'function' && matchMedia('(hover: none)').matches;
 
 interface Plan {
   version: 1;
@@ -133,14 +135,18 @@ export class WorkshopMode {
   private readonly target = new THREE.Vector3(0, 0, 0);
   private yaw = Math.PI / 4;
   private pitch = 0.75;
-  private distance = 24;
+  private distance = TOUCH ? 17 : 24;
 
   // Visée
   private readonly raycaster = new THREE.Raycaster();
   private readonly pointer = new THREE.Vector2();
   private pointerInside = false;
   private pressed: { x: number; y: number; time: number; button: number } | null = null;
-  private click: { button: number } | null = null;
+  private click: { button: number; touch: boolean } | null = null;
+  /** Au doigt : action visée au premier appui, faite au second sur la même case. */
+  private armed: string | null = null;
+  private confirmHints = 3;
+  private touchTipShown = false;
   private readonly picker: THREE.InstancedMesh;
   private pickerOrder: PlacedPiece[] = [];
   private readonly ghost = new THREE.Group();
@@ -173,6 +179,7 @@ export class WorkshopMode {
       onRotate: () => this.rotate(),
       onEraser: () => this.setEraser(!this.eraser),
       onUndo: () => this.undo(),
+      onZoom: (factor) => (this.distance = THREE.MathUtils.clamp(this.distance * factor, 6, 48)),
       onClear: () => this.clearAll(),
       onExit: () => this.onExit(),
     });
@@ -187,7 +194,11 @@ export class WorkshopMode {
     window.addEventListener('pointermove', (e) => {
       if (this.object.visible && e.target === canvas) this.aim(e);
     });
-    canvas.addEventListener('pointerleave', () => (this.pointerInside = false));
+    // Au doigt, le navigateur signale une sortie juste après chaque appui : on ne
+    // l'écoute que pour la souris, sinon la case touchée serait oubliée aussitôt.
+    canvas.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') this.pointerInside = false;
+    });
     window.addEventListener('pointerup', (e) => {
       const press = this.pressed;
       this.pressed = null;
@@ -196,7 +207,7 @@ export class WorkshopMode {
       const moved = Math.hypot(e.clientX - press.x, e.clientY - press.y);
       if (moved < 8 && performance.now() - press.time < 450) {
         this.aim(e);
-        this.click = { button: press.button };
+        this.click = { button: press.button, touch: e.pointerType !== 'mouse' };
       }
     });
     window.addEventListener('keydown', (e) => {
@@ -221,6 +232,11 @@ export class WorkshopMode {
   setVisible(visible: boolean): void {
     this.object.visible = visible;
     this.hud.show(visible);
+    this.armed = null;
+    if (visible && TOUCH && !this.touchTipShown) {
+      this.touchTipShown = true;
+      this.hud.flash('Touche une case pour viser, puis touche-la encore pour poser. Glisse à droite pour tourner la vue, à gauche pour te déplacer.', 8);
+    }
     if (!visible) {
       this.ghost.visible = false;
       this.eraseBox.visible = false;
@@ -434,12 +450,18 @@ export class WorkshopMode {
     this.click = null;
     if (click && this.target3) {
       const erase = this.eraser || click.button === 2;
-      if (erase && this.target3.piece) {
-        const { x, y, z } = this.target3.piece;
-        this.removeAt(x, y, z);
-      } else if (!erase && this.target3.valid) {
-        const { x, y, z } = this.target3.cell;
-        this.place({ id: this.selected.id, x, y, z, rot: this.rotation });
+      const { piece, cell, valid } = this.target3;
+      const action = erase
+        ? piece && `retirer:${cellKey(piece.x, piece.y, piece.z)}`
+        : valid && `poser:${cellKey(cell.x, cell.y, cell.z)}`;
+      if (action && click.touch && this.armed !== action) {
+        // Premier appui au doigt : on vise seulement (la pièce fantôme montre où)
+        this.armed = action;
+        if (this.confirmHints-- > 0) this.hud.flash(erase ? 'Touche encore pour retirer' : 'Touche encore la même case pour poser', 2.5);
+      } else if (action) {
+        this.armed = null;
+        if (erase && piece) this.removeAt(piece.x, piece.y, piece.z);
+        else this.place({ id: this.selected.id, x: cell.x, y: cell.y, z: cell.z, rot: this.rotation });
       }
       this.updateAim();
     }
@@ -568,6 +590,7 @@ interface HudActions {
   onRotate(): void;
   onEraser(): void;
   onUndo(): void;
+  onZoom(factor: number): void;
   onClear(): void;
   onExit(): void;
 }
@@ -600,6 +623,8 @@ class WorkshopHud {
           <button type="button" data-tool="eraser" title="Retirer des pièces (X)">Gomme <kbd>X</kbd></button>
           <button type="button" data-tool="undo" title="Annuler (Ctrl+Z)">Annuler</button>
           <button type="button" data-tool="clear">Tout démolir</button>
+          <button type="button" data-tool="closer" class="touch-only">Rapprocher</button>
+          <button type="button" data-tool="farther" class="touch-only">Éloigner</button>
         </div>
       </div>
       <button type="button" class="workshop-exit">Retour à la place <kbd>Échap</kbd></button>`;
@@ -625,6 +650,8 @@ class WorkshopHud {
     this.root.querySelector('[data-tool="rotate"]')!.addEventListener('click', actions.onRotate);
     this.eraserButton.addEventListener('click', actions.onEraser);
     this.undoButton.addEventListener('click', actions.onUndo);
+    this.root.querySelector('[data-tool="closer"]')!.addEventListener('click', () => actions.onZoom(0.75));
+    this.root.querySelector('[data-tool="farther"]')!.addEventListener('click', () => actions.onZoom(1.33));
     this.clearButton.addEventListener('click', () => {
       // Deux appuis pour confirmer : on ne démolit pas tout par mégarde
       if (this.clearArmed > 0) {
@@ -662,10 +689,10 @@ class WorkshopHud {
     this.clearButton.disabled = pieces === 0;
   }
 
-  flash(text: string): void {
+  flash(text: string, seconds = 3): void {
     this.message.textContent = text;
     this.message.classList.add('visible');
-    this.messageTime = 3;
+    this.messageTime = seconds;
   }
 
   update(dt: number): void {

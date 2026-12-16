@@ -586,6 +586,9 @@ kbd {
   top: 64px;
   left: 50%;
   transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  text-align: center;
   padding: 6px 14px;
   color: #ffd0b8;
   background: rgba(60, 20, 14, 0.85);
@@ -649,9 +652,11 @@ kbd {
 }
 .workshop-tools button:disabled { opacity: 0.4; cursor: default; }
 .workshop-tools [data-tool="clear"] { color: #ffb8a0; }
+.workshop-tools .touch-only { display: none; }
 @media (hover: none) {
   .workshop-bar { bottom: 10px; flex-direction: column; }
-  .workshop-tools { grid-template-columns: repeat(4, 1fr); }
+  .workshop-tools { grid-template-columns: repeat(3, 1fr); }
+  .workshop-tools .touch-only { display: block; }
   .workshop-bar kbd, .workshop-exit kbd { display: none; }
   .workshop-top { gap: 10px; padding: 6px 12px; }
   .workshop-power { display: none; }
