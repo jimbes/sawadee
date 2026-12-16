@@ -25,6 +25,7 @@ export class Input {
   constructor(private readonly surface: HTMLElement) {
     window.addEventListener('keydown', (e) => {
       if (e.target instanceof HTMLInputElement) return; // on est en train d'écrire
+      if (e.ctrlKey || e.metaKey) return; // raccourci (Ctrl+Z…) : ce n'est pas un déplacement
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
       if (e.code === 'Space' && !e.repeat) this.jumpRequested = true;
       if (!e.repeat) this.presses.add(e.code);

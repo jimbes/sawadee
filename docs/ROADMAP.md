@@ -33,8 +33,10 @@
 - [ ] Pilotes automates pour compléter les courses
 - [ ] Course multijoueur : serveur qui fait autorité, prédiction côté client
 
-## Phase 4 : avoir une identité
-- [ ] Personnalisation de l'avatar et du véhicule
+## Phase 4 : avoir une identité *(commencée)*
+- [x] Personnalisation de l'avatar et du glisseur : le vestiaire, apparence transmise aux
+      autres joueurs (code court vérifié par le serveur)
+- [ ] Sauvegarde de l'apparence avec le compte (aujourd'hui : dans le navigateur)
 - [ ] Comptes et sauvegarde (PostgreSQL)
 - [ ] Jeton d'identité signé, vérifiable par n'importe quel serveur de zone
 
@@ -53,8 +55,11 @@
 ## Phase 7 : construire (voir [ECONOMIE.md](ECONOMIE.md) et [CREATION.md](CREATION.md))
 - [ ] Paquets de zone : décor, portails et règles décrits par des données
 - [ ] Éditeur dans le jeu et kit de pièces (décor, circuit), construction à plusieurs
-- [ ] Ateliers : une parcelle personnelle par joueur dans la ville haute, mode libre
-- [ ] Mécanismes qui fonctionnent (chaudières, engrenages, portes, ascenseurs)
+- [x] Prototype d'atelier en solo : parcelle de 20 × 20 cases dans la ville haute, kit de
+      base libre (14 pièces), gardé dans le navigateur
+- [ ] Ateliers : une parcelle personnelle par joueur, sauvegardée sur le serveur et visitable
+- [x] Premier mécanisme : les chaudières alimentent tuyaux, engrenages et lanternes reliés
+- [ ] Autres mécanismes (portes, ascenseurs, pistons), orientation des tuyaux
 - [ ] Demandes de nouveaux éléments pour le kit : proposition, vote, validation, crédit au créateur
 
 ## Phase 8 : récolter et fabriquer

@@ -5,7 +5,9 @@ import {
   ZoneState,
   type AvatarState,
   type ChatMessage,
+  LIMITS,
   type JoinOptions,
+  type LookMessage,
   type MoveMessage,
 } from '@sawadee/shared';
 
@@ -28,6 +30,8 @@ export interface ZoneEvents {
 export class ZoneConnection {
   private lastSent = 0;
   private lastMove: MoveMessage | null = null;
+  private lastLookSent = 0;
+  private pendingLook: ReturnType<typeof setTimeout> | null = null;
 
   private constructor(private readonly room: Room<any, ZoneState>) {}
 
@@ -97,5 +101,20 @@ export class ZoneConnection {
 
   sendChat(text: string): void {
     this.room.send('chat', { text });
+  }
+
+  /**
+   * Annonce une nouvelle apparence. Le serveur ignore deux changements trop rapprochés :
+   * on attend donc si besoin, et seule la dernière apparence demandée part.
+   */
+  sendLook(look: string): void {
+    if (this.pendingLook) clearTimeout(this.pendingLook);
+    const wait = Math.max(0, this.lastLookSent + LIMITS.lookCooldownMs + 100 - Date.now());
+    this.pendingLook = setTimeout(() => {
+      this.pendingLook = null;
+      this.lastLookSent = Date.now();
+      const message: LookMessage = { look };
+      this.room.send('look', message);
+    }, wait);
   }
 }

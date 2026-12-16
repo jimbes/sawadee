@@ -2,18 +2,20 @@ import './style.css';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { FollowCamera } from './camera/followCamera';
-import { Avatar, defaultLook } from './player/avatar';
+import { Avatar } from './player/avatar';
 import { PlayerController } from './player/controller';
 import { Input } from './player/input';
-import type { ChatMessage, JoinOptions } from '@sawadee/shared';
+import { DEFAULT_LOOK, encodeLook, type ChatMessage, type JoinOptions, type Look } from '@sawadee/shared';
 import { loadConfig } from './config';
 import { ZoneConnection } from './network/connection';
 import { RemoteEntity } from './network/remoteEntity';
 import { ChatUI } from './ui/chat';
 import { Nameplate } from './ui/sprites';
-import { showWelcome } from './ui/welcome';
+import { Wardrobe } from './ui/wardrobe';
+import { saveProfile, showWelcome } from './ui/welcome';
 import { palette } from './world/materials';
 import { RaceMode } from './race/raceMode';
+import { WorkshopMode } from './workshop/workshopMode';
 import { createPlaza, type Portal } from './world/plaza';
 import { Airship, createSky, createSkyline } from './world/sky';
 
@@ -117,16 +119,18 @@ function onChat(message: ChatMessage): void {
   else remotes.get(message.from)?.nameplate.say(message.text);
 }
 
-async function enter(options: JoinOptions): Promise<void> {
+async function enter(options: JoinOptions, look: Look): Promise<void> {
   // Les autres personnages arrivent avant la fin de join() : on les accepte directement.
-  const avatar = new Avatar({ ...defaultLook, coat: options.coat });
+  const avatar = new Avatar(look);
   const controller = new PlayerController(new THREE.Vector3(0, 0, 24), Math.PI);
   const nameplate = new Nameplate(options.name || 'Moi', false, 2.5, false);
   avatar.object.add(nameplate.object);
   scene.add(avatar.object);
   local = { controller, avatar, nameplate };
-  coat = options.coat;
+  currentLook = look;
+  profileName = options.name;
   followCamera.yaw = 0;
+  wardrobeButton.classList.add('visible');
 
   const config = await configReady;
   if (!config.zoneServer) {
@@ -140,7 +144,7 @@ async function enter(options: JoinOptions): Promise<void> {
     connection = await ZoneConnection.join(config.zoneServer, options, {
       onAvatarAdded: (key, state) => {
         const entity = new RemoteEntity(state);
-        entity.object.visible = !race?.object.visible;
+        entity.object.visible = !inActivity();
         remotes.set(key, entity);
         scene.add(entity.object);
         updatePresence();
@@ -188,43 +192,121 @@ const raceHelp = [
   '<span><kbd>Échap</kbd> : revenir sur la place</span>',
   '<span><kbd>Entrée</kbd> : discuter</span>',
 ].join('');
+const workshopHelp = [
+  '<span>Clic : poser</span>',
+  '<span>Clic droit / <kbd>X</kbd> : retirer</span>',
+  '<span><kbd>R</kbd> : tourner</span>',
+  '<span><kbd>Ctrl</kbd>+<kbd>Z</kbd> : annuler</span>',
+  '<span>Glisser : caméra · <kbd>ZQSD</kbd> : se déplacer</span>',
+  '<span><kbd>Échap</kbd> : revenir sur la place</span>',
+].join('');
 let nearbyPortal: Portal | null = null;
+
+/** Portails qui mènent déjà quelque part. */
+const portalActions: Record<string, () => void> = {
+  docks: () => enterRace(),
+  ateliers: () => enterWorkshop(),
+};
 
 function updatePortalHint(position: THREE.Vector3): void {
   const near = plaza.portals.find((p) => p.position.distanceTo(position) < 7.5) ?? null;
   if (near === nearbyPortal) return;
   nearbyPortal = near;
+  const action = near ? portalActions[near.id] : undefined;
   toast.classList.toggle('visible', near !== null);
-  toast.classList.toggle('actionable', near?.id === 'docks');
+  toast.classList.toggle('actionable', action !== undefined);
   if (!near) return;
-  toast.innerHTML =
-    near.id === 'docks'
-      ? `${near.name}<small>${near.description}</small><button type="button" id="toast-action">Entrer <kbd>E</kbd></button>`
-      : `${near.name}<small>${near.description} · bientôt disponible</small>`;
-  toast.querySelector('#toast-action')?.addEventListener('click', enterRace);
+  toast.innerHTML = action
+    ? `${near.name}<small>${near.description}</small><button type="button" id="toast-action">Entrer <kbd>E</kbd></button>`
+    : `${near.name}<small>${near.description} · bientôt disponible</small>`;
+  if (action) toast.querySelector('#toast-action')!.addEventListener('click', action);
+}
+
+/** Vrai pendant une course ou au travail dans l'atelier (la place est alors cachée). */
+function inActivity(): boolean {
+  return Boolean(race?.object.visible || workshop?.object.visible);
+}
+
+/** Quitte une activité : retour sur la place devant son portail, face au centre. */
+function returnToPlaza(portalId: string): void {
+  if (!local) return;
+  setPlazaVisible(true);
+  help.innerHTML = plazaHelp;
+  subtitle.textContent = 'Place des Engrenages';
+  scene.fog = new THREE.Fog(palette.fog, 45, 320);
+  aimSun(new THREE.Vector3());
+
+  // Assez loin du portail pour que la caméra, placée derrière le joueur, ne soit pas
+  // dans son voile.
+  const portal = plaza.portals.find((p) => p.id === portalId)!;
+  const outward = portal.position.clone().setY(0).normalize();
+  local.controller.position.copy(outward.clone().multiplyScalar(19));
+  local.controller.velocity.set(0, 0, 0);
+  local.controller.heading = Math.atan2(-outward.x, -outward.z);
+  followCamera.yaw = Math.atan2(outward.x, outward.z);
+  followCamera.snap();
+  input.releaseAll();
+}
+
+/** Cache la place et prépare l'interface d'une activité. */
+function leavePlaza(helpHtml: string, title: string): void {
+  nearbyPortal = null;
+  toast.classList.remove('visible', 'actionable');
+  setPlazaVisible(false);
+  help.innerHTML = helpHtml;
+  subtitle.textContent = title;
+  input.releaseAll();
+}
+
+// --- Vestiaire ---------------------------------------------------------------
+let currentLook: Look = { ...DEFAULT_LOOK };
+let profileName = '';
+const wardrobe = new Wardrobe();
+const wardrobeButton = document.getElementById('wardrobe-button')!;
+wardrobeButton.addEventListener('click', openWardrobe);
+
+function openWardrobe(): void {
+  if (!local || inActivity() || wardrobe.isOpen) return;
+  input.releaseAll();
+  wardrobe.open(currentLook, applyLook);
+}
+
+/** Nouvelle apparence : on rhabille l'avatar, on repeint le glisseur et on prévient les autres. */
+function applyLook(look: Look): void {
+  currentLook = look;
+  saveProfile({ name: profileName, look });
+  input.releaseAll();
+  race?.setLook(look);
+  connection?.sendLook(encodeLook(look));
+  if (!local) return;
+  const previous = local.avatar;
+  const avatar = new Avatar(look);
+  avatar.object.position.copy(previous.object.position);
+  avatar.object.rotation.copy(previous.object.rotation);
+  avatar.object.add(local.nameplate.object);
+  scene.remove(previous.object);
+  previous.dispose();
+  scene.add(avatar.object);
+  local.avatar = avatar;
 }
 
 // --- Course -----------------------------------------------------------------
-let coat: number = defaultLook.coat;
 let race: RaceMode | null = null;
 
 function setPlazaVisible(visible: boolean): void {
   plaza.object.visible = visible;
   if (local) local.avatar.object.visible = visible;
   remotes.forEach((r) => (r.object.visible = visible));
+  wardrobeButton.classList.toggle('visible', visible && local !== null);
 }
 
 function enterRace(): void {
-  if (!local || race?.object.visible) return;
+  if (!local || inActivity() || wardrobe.isOpen) return;
   if (!race) {
-    race = new RaceMode(coat, exitRace);
+    race = new RaceMode(currentLook, exitRace);
     scene.add(race.object);
   }
-  nearbyPortal = null;
-  toast.classList.remove('visible', 'actionable');
-  setPlazaVisible(false);
-  help.innerHTML = raceHelp;
-  subtitle.textContent = 'Circuit des Docks';
+  leavePlaza(raceHelp, 'Circuit des Docks');
   scene.fog = new THREE.Fog(palette.fog, 80, 420);
   race.setVisible(true);
   race.start();
@@ -234,20 +316,27 @@ function exitRace(): void {
   if (!race || !local) return;
   race.setVisible(false);
   race.releaseCamera(camera);
-  setPlazaVisible(true);
-  help.innerHTML = plazaHelp;
-  subtitle.textContent = 'Place des Engrenages';
-  scene.fog = new THREE.Fog(palette.fog, 45, 320);
-  aimSun(new THREE.Vector3());
+  returnToPlaza('docks');
+}
 
-  // Retour devant le portail du circuit, face au centre de la place. Assez loin du
-  // portail pour que la caméra, placée derrière le joueur, ne soit pas dans son voile.
-  const portal = plaza.portals.find((p) => p.id === 'docks')!;
-  const outward = portal.position.clone().setY(0).normalize();
-  local.controller.position.copy(outward.clone().multiplyScalar(19));
-  local.controller.velocity.set(0, 0, 0);
-  local.controller.heading = Math.atan2(-outward.x, -outward.z);
-  followCamera.yaw = Math.atan2(outward.x, outward.z);
+// --- Atelier ----------------------------------------------------------------
+let workshop: WorkshopMode | null = null;
+
+function enterWorkshop(): void {
+  if (!local || inActivity() || wardrobe.isOpen) return;
+  if (!workshop) {
+    workshop = new WorkshopMode(canvas, camera, exitWorkshop);
+    scene.add(workshop.object);
+  }
+  leavePlaza(workshopHelp, 'Les Ateliers · ville haute');
+  scene.fog = new THREE.Fog(palette.fog, 70, 400);
+  workshop.setVisible(true);
+}
+
+function exitWorkshop(): void {
+  if (!workshop?.object.visible) return;
+  workshop.setVisible(false);
+  returnToPlaza('ateliers');
 }
 
 window.addEventListener('resize', () => {
@@ -268,16 +357,23 @@ renderer.setAnimationLoop((timestamp) => {
   if (race?.object.visible) {
     race.update(dt, time, input, camera);
     aimSun(race.focus);
+  } else if (workshop?.object.visible) {
+    workshop.update(dt, input);
+    aimSun(workshop.focus);
   } else if (local) {
     const { controller, avatar, nameplate } = local;
-    controller.update(dt, input, followCamera.yaw, plaza.colliders, plaza.radius);
+    // Au vestiaire, le voyageur reste immobile
+    if (!wardrobe.isOpen) controller.update(dt, input, followCamera.yaw, plaza.colliders, plaza.radius);
     avatar.object.position.copy(controller.position);
     avatar.object.rotation.y = controller.heading;
     avatar.update(dt, controller.horizontalSpeed, !controller.grounded);
     nameplate.update(dt, 0);
     followCamera.update(dt, controller.position, input.consumeLook(), input.consumeZoom());
     updatePortalHint(controller.position);
-    if (input.consumePress('KeyE') && nearbyPortal?.id === 'docks') enterRace();
+    if (!wardrobe.isOpen) {
+      if (input.consumePress('KeyE') && nearbyPortal) portalActions[nearbyPortal.id]?.();
+      if (input.consumePress('KeyV')) openWardrobe();
+    }
     connection?.sendMove(
       {
         x: controller.position.x,
@@ -305,8 +401,10 @@ renderer.setAnimationLoop((timestamp) => {
 });
 
 document.getElementById('loading')!.classList.add('hidden');
-// Lien direct vers le circuit : https://…/?course
-showWelcome(async (options) => {
-  await enter(options);
-  if (new URLSearchParams(location.search).has('course')) enterRace();
+// Liens directs : https://…/?course (circuit) et https://…/?atelier
+showWelcome(wardrobe, async (options, look) => {
+  await enter(options, look);
+  const params = new URLSearchParams(location.search);
+  if (params.has('course')) enterRace();
+  else if (params.has('atelier')) enterWorkshop();
 });

@@ -14,6 +14,11 @@ export class FollowCamera {
 
   constructor(readonly camera: THREE.PerspectiveCamera) {}
 
+  /** Recadre d'un coup (après un déplacement instantané du joueur), sans glissement. */
+  snap(): void {
+    this.initialized = false;
+  }
+
   update(dt: number, target: THREE.Vector3, look: { x: number; y: number }, zoom: number): void {
     this.yaw -= look.x * 0.005;
     this.pitch = THREE.MathUtils.clamp(this.pitch + look.y * 0.004, -0.15, 1.25);

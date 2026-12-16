@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import type { AvatarState } from '@sawadee/shared';
-import { Avatar, defaultLook } from '../player/avatar';
+import { decodeLook, type AvatarState } from '@sawadee/shared';
+import { Avatar } from '../player/avatar';
 import { AutomatonFigure } from '../player/automaton';
 import { Nameplate } from '../ui/sprites';
 
@@ -14,7 +14,8 @@ export class RemoteEntity {
   readonly object = new THREE.Group();
   readonly nameplate: Nameplate;
   readonly automaton: boolean;
-  private readonly avatar?: Avatar;
+  private avatar?: Avatar;
+  private look = '';
   private readonly figure?: AutomatonFigure;
   private readonly target = new THREE.Vector3();
   private targetHeading = 0;
@@ -26,8 +27,7 @@ export class RemoteEntity {
       this.figure = new AutomatonFigure(state.coat);
       this.object.add(this.figure.object);
     } else {
-      this.avatar = new Avatar({ ...defaultLook, coat: state.coat });
-      this.object.add(this.avatar.object);
+      this.dress(state.look);
     }
     this.nameplate = new Nameplate(state.name, this.automaton, this.automaton ? 2.45 : 2.5);
     this.object.add(this.nameplate.object);
@@ -36,7 +36,19 @@ export class RemoteEntity {
     this.sync(state);
   }
 
+  /** (Re)construit l'avatar d'un joueur quand son apparence change. */
+  private dress(look: string): void {
+    this.look = look;
+    if (this.avatar) {
+      this.object.remove(this.avatar.object);
+      this.avatar.dispose();
+    }
+    this.avatar = new Avatar(decodeLook(look));
+    this.object.add(this.avatar.object);
+  }
+
   sync(state: AvatarState): void {
+    if (!this.automaton && state.look !== this.look) this.dress(state.look);
     this.target.set(state.x, state.y, state.z);
     this.targetHeading = state.heading;
     this.speed = state.speed;

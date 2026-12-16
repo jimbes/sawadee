@@ -146,6 +146,24 @@ kbd {
 #presence:empty { display: none; }
 #presence .solo { color: #ffb08a; }
 
+#wardrobe-button {
+  position: fixed;
+  top: 54px;
+  right: 20px;
+  display: none;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: #f3e3c3;
+  background: var(--ink);
+  border: 1px solid rgba(214, 169, 78, 0.45);
+  border-radius: 6px;
+  cursor: pointer;
+}
+#wardrobe-button.visible { display: block; }
+@media (hover: none) { #wardrobe-button kbd { display: none; } }
+#wardrobe-button:hover { border-color: var(--amber); box-shadow: 0 0 8px rgba(255, 179, 71, 0.4); }
+
 /* --- Chat ------------------------------------------------------------------- */
 #chat-log {
   position: fixed;
@@ -259,6 +277,147 @@ kbd {
   cursor: pointer;
 }
 #welcome-form button[disabled] { opacity: 0.7; cursor: wait; }
+#welcome-customize {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: rgba(243, 227, 195, 0.75);
+  background: rgba(214, 169, 78, 0.08);
+  border: 1px dashed rgba(214, 169, 78, 0.55);
+  border-radius: 6px;
+  cursor: pointer;
+}
+#welcome-customize strong { font-weight: normal; color: var(--amber); white-space: nowrap; }
+#welcome-customize:hover { border-style: solid; }
+
+/* --- Vestiaire -------------------------------------------------------------- */
+#wardrobe {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  place-items: center;
+  background: rgba(20, 14, 12, 0.55);
+}
+#wardrobe.visible { display: grid; }
+.wardrobe-panel {
+  width: min(860px, calc(100vw - 24px));
+  height: min(620px, calc(100vh - 24px));
+  display: flex;
+  flex-direction: column;
+  background: rgba(28, 20, 17, 0.95);
+  border: 1px solid var(--brass);
+  border-radius: 10px;
+  box-shadow: 0 0 40px rgba(255, 160, 70, 0.25);
+  overflow: hidden;
+}
+.wardrobe-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px 10px;
+  border-bottom: 1px solid rgba(214, 169, 78, 0.3);
+}
+.wardrobe-panel h2 {
+  margin: 0;
+  font-weight: normal;
+  font-size: 22px;
+  letter-spacing: 0.2em;
+  color: var(--brass);
+  text-shadow: 0 0 12px rgba(255, 170, 70, 0.5);
+}
+.wardrobe-tabs { display: flex; gap: 6px; }
+.wardrobe-tabs button, .wardrobe-choices .chip {
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: #f3e3c3;
+  background: rgba(243, 227, 195, 0.06);
+  border: 1px solid rgba(214, 169, 78, 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.wardrobe-tabs button.selected, .wardrobe-choices .chip.selected {
+  color: #2a1d16;
+  background: linear-gradient(#f0c870, #b8862f);
+  border-color: transparent;
+}
+.wardrobe-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(220px, 38%) 1fr;
+}
+.wardrobe-preview {
+  position: relative;
+  background: radial-gradient(ellipse at 50% 60%, rgba(255, 170, 90, 0.22), transparent 70%);
+  border-right: 1px solid rgba(214, 169, 78, 0.2);
+}
+.wardrobe-preview canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.wardrobe-preview small {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-style: italic;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.wardrobe-options {
+  overflow-y: auto;
+  padding: 12px 20px 16px;
+  user-select: none;
+}
+.wardrobe-options section { margin-bottom: 12px; }
+.wardrobe-options h3 {
+  margin: 0 0 6px;
+  font-weight: normal;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.wardrobe-options h3 span { margin-left: 8px; text-transform: none; letter-spacing: 0; font-style: italic; color: var(--amber); }
+.wardrobe-choices { display: flex; flex-wrap: wrap; gap: 7px; }
+.wardrobe-choices .swatch { width: 30px; height: 30px; }
+.wardrobe-panel footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px 14px;
+  border-top: 1px solid rgba(214, 169, 78, 0.3);
+}
+.wardrobe-panel footer span { flex: 1; }
+.wardrobe-panel footer button { white-space: nowrap; }
+.wardrobe-panel footer button {
+  padding: 9px 16px;
+  font: inherit;
+  font-size: 15px;
+  color: #2a1d16;
+  background: linear-gradient(#f0c870, #b8862f);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.wardrobe-panel footer button.secondary {
+  color: #f3e3c3;
+  background: transparent;
+  border: 1px solid rgba(214, 169, 78, 0.5);
+}
+@media (max-width: 640px) {
+  .wardrobe-body { grid-template-columns: 1fr; grid-template-rows: 38% 1fr; }
+  .wardrobe-preview { border-right: none; border-bottom: 1px solid rgba(214, 169, 78, 0.2); }
+  .wardrobe-panel footer kbd { display: none; }
+  .wardrobe-panel header { padding: 10px 14px 8px; }
+  .wardrobe-panel h2 { font-size: 17px; letter-spacing: 0.12em; }
+  .wardrobe-options { padding: 10px 14px; }
+}
 
 /* --- Course ----------------------------------------------------------------- */
 #race-hud { display: none; }
@@ -387,3 +546,119 @@ kbd {
 #toast.actionable { pointer-events: auto; }
 #toast button { display: block; margin: 10px auto 0; }
 #toast kbd { color: #2a1d16; border-color: #2a1d16; }
+
+/* --- Atelier ----------------------------------------------------------------- */
+#workshop-hud { display: none; }
+#workshop-hud.visible { display: block; }
+.workshop-top {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 8px 18px;
+  white-space: nowrap;
+  background: var(--ink);
+  border: 1px solid rgba(214, 169, 78, 0.45);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.workshop-top strong { font-weight: normal; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brass); }
+.workshop-count { font-variant-numeric: tabular-nums; }
+.workshop-power { font-size: 13px; font-style: italic; color: #ffd79a; }
+.workshop-exit {
+  position: fixed;
+  top: 54px;
+  right: 20px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: #f3e3c3;
+  background: var(--ink);
+  border: 1px solid rgba(214, 169, 78, 0.45);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.workshop-message {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  color: #ffd0b8;
+  background: rgba(60, 20, 14, 0.85);
+  border-radius: 6px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.workshop-message.visible { opacity: 1; }
+.workshop-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  width: min(1100px, calc(100vw - 24px));
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  padding: 8px;
+  background: rgba(28, 20, 17, 0.88);
+  border: 1px solid rgba(214, 169, 78, 0.45);
+  border-radius: 10px;
+}
+.workshop-pieces { flex: 1; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+.workshop-pieces button {
+  position: relative;
+  flex: 0 0 auto;
+  width: 74px;
+  padding: 4px 2px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.15;
+  color: #f3e3c3;
+  background: rgba(243, 227, 195, 0.05);
+  border: 1px solid rgba(214, 169, 78, 0.25);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.workshop-pieces button img { width: 48px; height: 48px; }
+.workshop-pieces button kbd { position: absolute; top: 3px; left: 4px; font-size: 10px; padding: 0 3px; }
+.workshop-pieces button.selected, .workshop-tools button.selected {
+  border-color: var(--amber);
+  background: rgba(255, 179, 71, 0.18);
+  box-shadow: 0 0 10px rgba(255, 179, 71, 0.45);
+}
+.workshop-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 0 0 auto; }
+.workshop-tools button {
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  color: #f3e3c3;
+  background: rgba(243, 227, 195, 0.05);
+  border: 1px solid rgba(214, 169, 78, 0.35);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.workshop-tools button:disabled { opacity: 0.4; cursor: default; }
+.workshop-tools [data-tool="clear"] { color: #ffb8a0; }
+@media (hover: none) {
+  .workshop-bar { bottom: 10px; flex-direction: column; }
+  .workshop-tools { grid-template-columns: repeat(4, 1fr); }
+  .workshop-bar kbd, .workshop-exit kbd { display: none; }
+  .workshop-top { gap: 10px; padding: 6px 12px; }
+  .workshop-power { display: none; }
+}
+@media (max-width: 700px) {
+  .workshop-power { display: none; }
+  /* Sous le titre du jeu et le bouton de retour, pour ne rien chevaucher */
+  .workshop-top { top: 92px; }
+  .workshop-message { top: 136px; }
+}

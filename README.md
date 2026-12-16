@@ -28,6 +28,17 @@ Phase 3 commencée : le portail du **Circuit des Docks** mène à une course con
 en glisseur à vapeur (3 tours, arches de pointage, record et fantôme de sa meilleure
 course). Lien direct : ajouter `?course` à l'adresse du jeu.
 
+Premiers pas des phases 4 et 7 :
+
+- **Le vestiaire** (touche V, ou depuis l'écran d'arrivée) : teint, coiffure, chapeau,
+  lunettes, tenue, accessoires (écharpe, sacoche, chaudière dorsale, bras mécanique) et
+  peinture du glisseur. Les autres voyageurs voient l'apparence choisie.
+- **Les Ateliers** : un portail mène à une parcelle de la ville haute où l'on construit
+  librement avec un kit de pièces (briques, pierre, planchers, toits, verrières,
+  tuyaux, engrenages, lanternes…). Les constructions fonctionnent : une chaudière fait
+  tourner les engrenages et allume les lanternes qui lui sont reliés. L'atelier est
+  gardé dans le navigateur. Lien direct : `?atelier`.
+
 ## Lancer Sawadee en local
 
 Prérequis : [Node.js](https://nodejs.org) 20 ou plus récent.
@@ -52,6 +63,7 @@ Sans serveur, le client passe automatiquement en mode solo.
 | Zoom | Molette | — |
 | Discuter | Entrée (Entrée pour envoyer, Échap pour fermer) | Bouton 💬 |
 | Entrer dans un portail | E (ou le bouton de la bulle) | Bouton de la bulle |
+| Vestiaire | V | Bouton « Vestiaire » |
 
 Sur le circuit :
 
@@ -62,6 +74,18 @@ Sur le circuit :
 | Vapeur (accélération) | Maj | Pousser le joystick au bout |
 | Recommencer | R | Bouton « Rejouer » à l'arrivée |
 | Revenir sur la place | Échap | Bouton ✕ |
+
+Dans l'atelier :
+
+| Action | Clavier / souris | Tactile |
+|---|---|---|
+| Poser la pièce choisie | Clic | Toucher |
+| Retirer une pièce | Clic droit, ou gomme (X) puis clic | Gomme puis toucher |
+| Choisir une pièce | 1 à 9, 0, ou la barre d'outils | Barre d'outils |
+| Tourner la pièce | R | Bouton « Tourner » |
+| Annuler | Ctrl+Z | Bouton « Annuler » |
+| Caméra | Clic-glisser, molette, ZQSD pour se déplacer | Glisser à droite, joystick à gauche |
+| Revenir sur la place | Échap | Bouton « Retour à la place » |
 
 ## Mettre en ligne
 
@@ -85,19 +109,21 @@ Le guide complet (mutualisé PlanetHoster, VPS avec HTTPS automatique) est dans
 
 ```
 client/                 Le jeu dans le navigateur (TypeScript + Three.js + Vite)
-  src/main.ts           Rendu, lumières, boucle de jeu, arrivée du joueur, passage place ↔ circuit
+  src/main.ts           Rendu, lumières, boucle de jeu, passages entre la place, le circuit et l'atelier
   src/config.ts         Lecture de config.json (adresse du serveur de zone)
   src/world/            Décor : place, tour de l'horloge, portails, ciel, ville, dirigeables
-  src/player/           Avatar, automates, commandes, déplacement et collisions
+  src/player/           Avatar (selon l'apparence choisie), automates, commandes, déplacements
   src/camera/           Caméra à la troisième personne
   src/network/          Connexion au serveur, personnages distants
-  src/ui/               Écran d'arrivée, chat, étiquettes et bulles
+  src/ui/               Écran d'arrivée, vestiaire, chat, étiquettes et bulles
   src/race/             Circuit des Docks : piste, port, glisseur, chrono, fantôme, affichage
+  src/workshop/         L'atelier : kit de pièces, pose sur la grille, réseau de vapeur
 server/                 Serveur de zone (Node.js + Colyseus)
   src/ZoneRoom.ts       La zone : joueurs, validation des déplacements, chat
   src/automaton.ts      Le comportement des automates
   build.mjs             Fabrique le paquet de déploiement autonome (server/dist/)
-shared/                 Code commun au client et au serveur (état synchronisé, messages)
+shared/                 Code commun au client et au serveur (état synchronisé, messages,
+                        catalogue des apparences)
 zones/                  Les zones, décrites par un zone.json (automates, point d'arrivée…)
 docs/                   Vision, choix techniques, feuille de route
 scripts/                Mise en ligne du client (deploy-client.sh)

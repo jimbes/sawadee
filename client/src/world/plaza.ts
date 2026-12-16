@@ -51,10 +51,11 @@ export function createPlaza(): Plaza {
     colliders.push({ x: lamp.position.x, z: lamp.position.z, radius: 0.45 });
   }
 
-  // Portails vers les activités (inactifs pour l'instant)
+  // Portails vers les activités
   const portalDefs = [
     { id: 'docks', name: 'Circuit des Docks', description: 'Courses de glisseurs à vapeur', angle: -Math.PI / 2 - 0.55, colorA: 0x1b6f8a, colorB: palette.cyan },
     { id: 'ile', name: "L'Île Brumeuse", description: 'Battle royale', angle: -Math.PI / 2 + 0.55, colorA: 0x8a2d10, colorB: 0xff8a3d },
+    { id: 'ateliers', name: 'Les Ateliers', description: 'Construire dans la ville haute', angle: Math.PI, colorA: 0x1f5a3c, colorB: 0x7dffb0 },
   ];
   for (const def of portalDefs) {
     const portal = createPortal(def.name.toUpperCase(), def.colorA, def.colorB);
@@ -198,7 +199,7 @@ function createBalustrade(): THREE.Group {
 // ---------------------------------------------------------------------------
 
 /** Engrenage : un profil 2D (dents + trou central) extrudé en volume. */
-function gearGeometry(radius: number, teeth: number, depth: number): THREE.ExtrudeGeometry {
+export function gearGeometry(radius: number, teeth: number, depth: number): THREE.ExtrudeGeometry {
   const shape = new THREE.Shape();
   const inner = radius * 0.85;
   const steps = teeth * 4;

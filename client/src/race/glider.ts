@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { Avatar, defaultLook } from '../player/avatar';
+import { DEFAULT_LOOK, lookColor, type Look } from '@sawadee/shared';
+import { Avatar, fabric, metal } from '../player/avatar';
 import { enableShadows, materials, palette } from '../world/materials';
 import type { Track } from './track';
 
@@ -164,7 +165,8 @@ export function angleDelta(from: number, to: number): number {
 /**
  * Le glisseur à vapeur : une coque de bois cerclée de laiton posée sur deux flotteurs
  * de cuivre, une chaudière fumante à l'arrière et une hélice carénée. Le pilote se
- * tient debout dans la coque, avec la couleur de manteau choisie à l'arrivée.
+ * tient debout dans la coque. Peinture, garnitures, flotteurs et lueur se choisissent
+ * au vestiaire, comme l'apparence du pilote.
  *
  * En version « fantôme », tout est dessiné en hologramme cyan translucide.
  */
@@ -181,23 +183,33 @@ export class GliderModel {
   /** Fumée de la cheminée : à ajouter à la scène (elle reste en arrière, dans le monde). */
   readonly smoke: SmokeTrail | null;
 
-  constructor(coat: number, ghost = false) {
+  constructor(look: Look = DEFAULT_LOOK, ghost = false) {
     this.object.add(this.body);
     const hull = new THREE.Group();
+    const paint = fabric(lookColor('coque', look), 0.55);
+    const trim = metal(lookColor('garniture', look));
+    const floats = metal(lookColor('flotteurs', look));
+    const glowColor = lookColor('lueur', look);
 
-    const coque = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.55, 3.4), materials.wood);
+    const coque = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.55, 3.4), paint);
     coque.position.y = 0.1;
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.3, 4).rotateX(Math.PI / 2).rotateZ(Math.PI / 4), materials.brass);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.3, 4).rotateX(Math.PI / 2).rotateZ(Math.PI / 4), trim);
     nose.scale.set(1, 0.5, 1);
     nose.position.set(0, 0.1, 2.35);
-    const rim = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.12, 3.5), materials.brass);
-    rim.position.y = 0.42;
-    hull.add(coque, nose, rim);
+    hull.add(coque, nose);
+    // Liseré de métal sur le pourtour du pont : la peinture reste visible au milieu
+    for (const side of [-1, 1]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 3.5), trim);
+      rail.position.set(0.75 * side, 0.42, 0);
+      const end = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.12, 0.12), trim);
+      end.position.set(0, 0.42, 1.69 * side);
+      hull.add(rail, end);
+    }
 
     for (const side of [-1, 1]) {
-      const float = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 3.6, 10).rotateX(Math.PI / 2), materials.copper);
+      const float = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 3.6, 10).rotateX(Math.PI / 2), floats);
       float.position.set(1.08 * side, -0.2, 0.1);
-      const capFront = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), materials.brass);
+      const capFront = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), trim);
       capFront.position.set(1.08 * side, -0.2, 1.9);
       const strut = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.25), materials.iron);
       strut.position.set(0.8 * side, -0.05, 0.9);
@@ -205,17 +217,17 @@ export class GliderModel {
       strutBack.position.z = -0.8;
       const glow = new THREE.Mesh(
         new THREE.PlaneGeometry(0.5, 3.2).rotateX(-Math.PI / 2),
-        new THREE.MeshBasicMaterial({ color: palette.cyan, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }),
+        new THREE.MeshBasicMaterial({ color: glowColor, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }),
       );
       glow.position.set(1.08 * side, -0.56, 0.1);
       this.hoverGlows.push(glow);
       hull.add(float, capFront, strut, strutBack, glow);
     }
 
-    const boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 1.0, 12), materials.copper);
+    const boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 1.0, 12), floats);
     boiler.position.set(0, 0.85, -1.15);
     for (const y of [0.55, 1.15]) {
-      const band = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.05, 6, 16).rotateX(Math.PI / 2), materials.brass);
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.05, 6, 16).rotateX(Math.PI / 2), trim);
       band.position.set(0, y, -1.15);
       hull.add(band);
     }
@@ -229,7 +241,7 @@ export class GliderModel {
     hull.add(boiler);
 
     // Hélice carénée à l'arrière
-    const duct = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.09, 8, 20), materials.brass);
+    const duct = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.09, 8, 20), trim);
     duct.position.set(0, 0.55, -2.0);
     this.propeller.position.copy(duct.position);
     for (let i = 0; i < 4; i++) {
@@ -237,11 +249,11 @@ export class GliderModel {
       blade.rotation.z = (i * Math.PI) / 2;
       this.propeller.add(blade);
     }
-    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.7, 0.8), materials.wood);
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.7, 0.8), paint);
     fin.position.set(0, 1.0, -1.95);
     hull.add(duct, this.propeller, fin);
 
-    this.pilot = new Avatar({ ...defaultLook, coat });
+    this.pilot = new Avatar(look);
     this.pilot.object.position.set(0, -0.25, 0.45);
     this.pilot.object.scale.setScalar(0.85);
     hull.add(this.pilot.object);
@@ -265,6 +277,19 @@ export class GliderModel {
       this.hoverGlows.forEach((g) => (g.castShadow = false));
       this.smoke = new SmokeTrail();
     }
+  }
+
+  /** Libère les formes géométriques (les matériaux partagés restent en cache). */
+  dispose(): void {
+    this.object.traverse((child) => {
+      if ((child as THREE.Mesh).isMesh) (child as THREE.Mesh).geometry.dispose();
+    });
+    this.hoverGlows.forEach((glow) => (glow.material as THREE.Material).dispose());
+    this.smoke?.object.children.forEach((sprite) => {
+      const material = (sprite as THREE.Sprite).material;
+      material.map?.dispose();
+      material.dispose();
+    });
   }
 
   update(dt: number, state: { speed: number; roll: number; pitch: number; boosting: boolean }): void {

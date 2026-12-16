@@ -1,11 +1,16 @@
 import { Room, type Client } from '@colyseus/core';
 import {
   AvatarState,
-  COAT_COLORS,
+  DEFAULT_LOOK,
   LIMITS,
+  TISSUS,
   ZoneState,
   type ChatMessage,
+  decodeLook,
+  encodeLook,
+  lookColor,
   type JoinOptions,
+  type Look,
   type ZoneDefinition,
 } from '@sawadee/shared';
 import { AutomatonBrain, type AutomatonWorld } from './automaton';
@@ -43,6 +48,7 @@ export class ZoneRoom extends Room<{ state: ZoneState }> {
   private readonly brains: AutomatonBrain[] = [];
   private readonly lastMove = new Map<string, number>();
   private readonly lastChat = new Map<string, number>();
+  private readonly lastLook = new Map<string, number>();
 
   onCreate(options: { zone: ZoneDefinition }): void {
     this.zone = options.zone;
@@ -77,20 +83,17 @@ export class ZoneRoom extends Room<{ state: ZoneState }> {
 
     this.onMessage('move', (client, message) => this.handleMove(client, message));
     this.onMessage('chat', (client, message) => this.handleChat(client, message));
+    this.onMessage('look', (client, message) => this.handleLook(client, message));
 
     console.log(`[zone] « ${this.zone.name} » ouverte (${this.roomId})`);
   }
 
   onJoin(client: Client, options?: Partial<JoinOptions>): void {
     const name = cleanText(options?.name, LIMITS.nameLength) || `Voyageur-${client.sessionId.slice(0, 4)}`;
-    const coat = COAT_COLORS.includes(options?.coat as (typeof COAT_COLORS)[number])
-      ? (options!.coat as number)
-      : COAT_COLORS[0];
-
     const avatar = new AvatarState();
     avatar.name = name;
     avatar.kind = 'joueur';
-    avatar.coat = coat;
+    this.applyLook(avatar, this.lookFromOptions(options));
     const { x, z, spread } = this.zone.spawn;
     avatar.x = x + (Math.random() - 0.5) * spread * 2;
     avatar.y = 0;
@@ -110,6 +113,7 @@ export class ZoneRoom extends Room<{ state: ZoneState }> {
     this.state.avatars.delete(client.sessionId);
     this.lastMove.delete(client.sessionId);
     this.lastChat.delete(client.sessionId);
+    this.lastLook.delete(client.sessionId);
     for (const brain of this.brains) brain.forget(client.sessionId);
     if (avatar) this.sendChat({ name: 'Sawadee', text: `${avatar.name} quitte la place.`, kind: 'systeme' });
   }
@@ -164,6 +168,28 @@ export class ZoneRoom extends Room<{ state: ZoneState }> {
     this.lastChat.set(client.sessionId, now);
 
     this.sendChat({ from: client.sessionId, name: avatar.name, text, kind: 'joueur' });
+  }
+
+  /** Apparence demandée à l'arrivée ; un ancien client n'envoie que la couleur du manteau. */
+  private lookFromOptions(options?: Partial<JoinOptions>): Look {
+    if (typeof options?.look === 'string') return decodeLook(options.look);
+    const tissu = TISSUS.findIndex((t) => t.couleur === options?.coat);
+    return { ...DEFAULT_LOOK, couleurTenue: tissu >= 0 ? tissu : DEFAULT_LOOK.couleurTenue };
+  }
+
+  /** Le code est toujours réécrit par le serveur : seules des valeurs connues circulent. */
+  private applyLook(avatar: AvatarState, look: Look): void {
+    avatar.look = encodeLook(look);
+    avatar.coat = lookColor('couleurTenue', look);
+  }
+
+  private handleLook(client: Client, message: unknown): void {
+    const avatar = this.state.avatars.get(client.sessionId);
+    if (!avatar || typeof message !== 'object' || message === null) return;
+    const now = Date.now();
+    if (now - (this.lastLook.get(client.sessionId) ?? 0) < LIMITS.lookCooldownMs) return;
+    this.lastLook.set(client.sessionId, now);
+    this.applyLook(avatar, decodeLook((message as Record<string, unknown>).look));
   }
 
   private sendChat(message: ChatMessage): void {

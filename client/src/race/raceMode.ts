@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Look } from '@sawadee/shared';
 import type { Input } from '../player/input';
 import { createDocks, type Docks } from './docks';
 import { angleDelta, GliderModel, GliderPhysics } from './glider';
@@ -27,8 +28,8 @@ export class RaceMode {
   private readonly track = new Track();
   private readonly docks: Docks = createDocks();
   private readonly physics = new GliderPhysics(this.track);
-  private readonly glider: GliderModel;
-  private readonly ghost = new GliderModel(0x6fe6ff, true);
+  private glider: GliderModel;
+  private readonly ghost = new GliderModel(undefined, true);
   private readonly hud: RaceHud;
 
   private phase: Phase = 'countdown';
@@ -54,14 +55,24 @@ export class RaceMode {
   private cameraReady = false;
 
   constructor(
-    coat: number,
+    look: Look,
     private readonly onExit: () => void,
   ) {
-    this.glider = new GliderModel(coat);
+    this.glider = new GliderModel(look);
     this.object.add(this.track.object, this.docks.object, this.glider.object, this.ghost.object);
     if (this.glider.smoke) this.object.add(this.glider.smoke.object);
     this.hud = new RaceHud(LAPS, { onRestart: () => this.start(), onExit: () => this.onExit() });
     this.object.visible = false;
+  }
+
+  /** Repeint le glisseur (et habille le pilote) après un passage au vestiaire. */
+  setLook(look: Look): void {
+    this.object.remove(this.glider.object);
+    if (this.glider.smoke) this.object.remove(this.glider.smoke.object);
+    this.glider.dispose();
+    this.glider = new GliderModel(look);
+    this.object.add(this.glider.object);
+    if (this.glider.smoke) this.object.add(this.glider.smoke.object);
   }
 
   /** Position du glisseur, pour que l'ombre du soleil le suive. */

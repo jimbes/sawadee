@@ -9,7 +9,10 @@ export const AvatarState = schema(
     name: t.string(),
     /** 'joueur' ou 'automate' */
     kind: t.string(),
+    /** Couleur principale (automates ; pour les joueurs, celle de la tenue). */
     coat: t.uint32(),
+    /** Apparence complète d'un joueur (code de encodeLook), vide pour un automate. */
+    look: t.string(),
     x: t.float32(),
     y: t.float32(),
     z: t.float32(),
